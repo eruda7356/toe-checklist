@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>エターニアチェックリスト</title>
+
+  <!-- iPhone ホーム画面追加（スタンドアロンWebアプリ表示）用メタタグ -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="エターニア">
+  <meta name="theme-color" content="#FFFFFF">
+
+  <!-- ファビコン＆ホーム画面用アプリアイコン -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%231E3A8A'/%3E%3Ccircle cx='64' cy='64' r='44' fill='none' stroke='%23F59E0B' stroke-width='8'/%3E%3Ccircle cx='64' cy='64' r='22' fill='%2338BDF8' opacity='0.9'/%3E%3Ccircle cx='56' cy='56' r='7' fill='%23FFFFFF' opacity='0.95'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231E3A8A'/%3E%3Ccircle cx='90' cy='90' r='58' fill='none' stroke='%23F59E0B' stroke-width='10'/%3E%3Ccircle cx='90' cy='90' r='30' fill='%2338BDF8' opacity='0.9'/%3E%3Ccircle cx='78' cy='78' r='10' fill='%23FFFFFF' opacity='0.95'/%3E%3C/svg%3E">
+
+  <style>
+    /* ==========================================================================
+       ライトモード専用カラーパレット
+       ========================================================================== */
+    :root {
+      --bg-body: #F8FAFC;
+      --bg-header: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-card-sub: #F1F5F9;
+      --bg-completed: #ECFDF5;
+      --border: #E2E8F0;
+      --border-completed: #6EE7B7;
+
+      --text-main: #0F172A;
+      --text-sub: #475569;
+      --text-muted: #64748B;
+
+      --accent-amber: #B45309;
+      --accent-amber-bg: #FEF3C7;
+      --accent-amber-border: #F59E0B;
+      --accent-blue: #1D4ED8;
+      --accent-green: #047857;
+      --accent-green-bg: #D1FAE5;
+
+      --warn-bg: #FFFBEB;
+      --warn-border: #F59E0B;
+      --warn-text: #92400E;
+
+      --danger-bg: #FEF2F2;
+      --danger-border: #F87171;
+      --danger-text: #991B1B;
+
+      --btn-bg: #F8FAFC;
+      --btn-border: #CBD5E1;
+      --btn-text: #1E293B;
+      --btn-checked-bg: #059669;
+      --btn-checked-border: #059669;
+      --btn-checked-text: #FFFFFF;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.14);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    /* ==========================================================================
+       ベース設定（横スクロール完全防止・iPhone片手操作向け）
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      font-size: 14.5px;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    /* ==========================================================================
+       固定ヘッダー（タイトルと保存・復元ボタンの2要素のみ・セーフエリア対応）
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding-top: calc(10px + env(safe-area-inset-top));
+      padding-right: calc(12px + env(safe-area-inset-right));
+      padding-bottom: 10px;
+      padding-left: calc(12px + env(safe-area-inset-left));
+    }
+
+    .header-inner {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .app-title {
+      margin: 0;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .header-btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background-color: var(--bg-card-sub);
+      border: 1px solid var(--btn-border);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .header-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 3タブ切替 */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      padding: 5px 4px;
+      border-radius: 10px;
+      background-color: var(--bg-card-sub);
+      border: 1.5px solid var(--border);
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent-amber-bg);
+      border-color: var(--accent-amber-border);
+      color: var(--accent-amber);
+    }
+
+    .tab-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .tab-count {
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* クイックフィルター */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .filter-btn {
+      min-height: 34px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--btn-border);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn.active {
+      background-color: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       メインエリア（セーフエリア対応）
+       ========================================================================== */
+    .main-content {
+      max-width: 600px;
+      margin: 0 auto;
+      padding-top: 12px;
+      padding-right: calc(12px + env(safe-area-inset-right));
+      padding-bottom: calc(56px + env(safe-area-inset-bottom));
+      padding-left: calc(12px + env(safe-area-inset-left));
+    }
+
+    /* イレーヌ報酬進捗チップ（レンズタブ上部） */
+    .reward-strip {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .reward-strip-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-amber);
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reward-chips {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .reward-chip {
+      font-size: 11.5px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background-color: var(--bg-card-sub);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .reward-chip.achieved {
+      background-color: var(--accent-amber-bg);
+      border-color: var(--accent-amber-border);
+      color: var(--text-main);
+      font-weight: 800;
+    }
+
+    .reward-chip-num {
+      font-weight: 800;
+      color: var(--accent-amber);
+      flex-shrink: 0;
+    }
+
+    .reward-chip.achieved .reward-chip-num {
+      color: var(--accent-green);
+    }
+
+    /* セクション見出し */
+    .section-block {
+      margin-bottom: 16px;
+    }
+
+    .section-header {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      text-align: left;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .section-chevron {
+      font-size: 11px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .section-block.collapsed .section-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .section-count {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--bg-card-sub);
+      color: var(--text-sub);
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-count.done {
+      background-color: var(--accent-green-bg);
+      color: var(--accent-green);
+    }
+
+    .section-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-block.collapsed .section-list {
+      display: none;
+    }
+
+    /* 節目チェックポイント警告バナー */
+    .checkpoint-banner {
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      margin: 4px 0 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .checkpoint-banner.warn {
+      background-color: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .checkpoint-banner.danger {
+      background-color: var(--danger-bg);
+      border: 1.5px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .checkpoint-icon {
+      font-size: 16px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    /* 項目カード */
+    .item-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .item-card.completed {
+      background-color: var(--bg-completed);
+      border-color: var(--border-completed);
+      opacity: 0.82;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .item-card.completed .card-title {
+      text-decoration: line-through;
+      color: var(--accent-green);
+    }
+
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .item-card.completed .card-sub {
+      text-decoration: line-through;
+      opacity: 0.85;
+    }
+
+    .card-meta-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--bg-card-sub);
+      color: var(--text-sub);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .item-card.completed .card-meta-badge {
+      background-color: var(--btn-checked-bg);
+      color: #FFFFFF;
+    }
+
+    /* 注釈・タグ */
+    .note-line {
+      margin-top: 7px;
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 6px 9px;
+      border-radius: 8px;
+    }
+
+    .note-memo {
+      background-color: var(--bg-card-sub);
+      color: var(--text-sub);
+    }
+
+    .note-warn {
+      background-color: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-weight: 600;
+    }
+
+    .note-danger {
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-weight: 700;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 5px;
+      vertical-align: 1px;
+    }
+
+    .tag-danger {
+      background-color: #DC2626;
+      color: #FFFFFF;
+    }
+
+    .tag-warn {
+      background-color: #D97706;
+      color: #FFFFFF;
+    }
+
+    /* レンズ用 個別チェックボタン */
+    .lens-btn-row {
+      display: flex;
+      gap: 7px;
+      margin-top: 9px;
+      flex-wrap: wrap;
+    }
+
+    .check-btn {
+      flex: 1;
+      min-width: 78px;
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background-color: var(--btn-bg);
+      border: 1.5px solid var(--btn-border);
+      color: var(--btn-text);
+      font-size: 13.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .check-btn:active {
+      transform: scale(0.95);
+    }
+
+    .check-btn.checked {
+      background-color: var(--btn-checked-bg);
+      border-color: var(--btn-checked-border);
+      color: var(--btn-checked-text);
+    }
+
+    /* シェフ・サブイベント用 行タップカード */
+    .single-row-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .single-check-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background-color: var(--btn-bg);
+      border: 1.5px solid var(--btn-border);
+      color: var(--btn-text);
+      font-size: 18px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .single-check-circle:active {
+      transform: scale(0.92);
+    }
+
+    .single-check-circle.checked {
+      background-color: var(--btn-checked-bg);
+      border-color: var(--btn-checked-border);
+      color: #FFFFFF;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 34px 16px;
+      background-color: var(--bg-card);
+      border: 1px dashed var(--btn-border);
+      border-radius: var(--radius-lg);
+      color: var(--text-sub);
+      font-size: 13.5px;
+    }
+
+    /* ==========================================================================
+       保存・復元モーダル（セーフエリア対応）
+       ========================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background-color: rgba(15, 23, 42, 0.55);
+      padding-top: calc(14px + env(safe-area-inset-top));
+      padding-right: calc(14px + env(safe-area-inset-right));
+      padding-bottom: calc(14px + env(safe-area-inset-bottom));
+      padding-left: calc(14px + env(safe-area-inset-left));
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background-color: var(--bg-header);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .modal-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background-color: var(--bg-card-sub);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .modal-box {
+      background-color: var(--bg-body);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .modal-box-title {
+      margin: 0 0 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .modal-desc {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    .code-input {
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 11px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--btn-border);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .modal-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .modal-btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .modal-btn-primary {
+      background-color: var(--accent-blue);
+      color: #FFFFFF;
+    }
+
+    .modal-btn-sub {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--btn-border);
+      color: var(--text-main);
+    }
+
+    .modal-btn-danger {
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .modal-btn-danger-solid {
+      background-color: #DC2626;
+      color: #FFFFFF;
+    }
+
+    .reset-confirm {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--btn-border);
+    }
+
+    .reset-confirm.open {
+      display: block;
+    }
+
+    .info-notice {
+      background-color: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    /* トースト通知（下部セーフエリア対応） */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background-color: #0F172A;
+      color: #FFFFFF;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 300;
+      white-space: nowrap;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       固定ヘッダー（タイトル＋保存・復元ボタンの2要素構成）
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <h1 class="app-title">エターニアチェックリスト</h1>
+        <button type="button" id="openModalBtn" class="header-btn">💾 保存・復元</button>
+      </div>
+
+      <!-- 3タブ切替 -->
+      <nav class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="lens" role="tab" aria-selected="true">
+          <span class="tab-label">🔍 レンズ</span>
+          <span id="tabCountLens" class="tab-count">0/60</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="chef" role="tab" aria-selected="false">
+          <span class="tab-label">👨‍🍳 シェフ</span>
+          <span id="tabCountChef" class="tab-count">0/27</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="sub" role="tab" aria-selected="false">
+          <span class="tab-label">📜 サブ・時限</span>
+          <span id="tabCountSub" class="tab-count">0/30</span>
+        </button>
+      </nav>
+
+      <!-- クイックフィルター -->
+      <div class="filter-bar">
+        <button type="button" class="filter-btn active" data-filter="all">すべて</button>
+        <button type="button" class="filter-btn" data-filter="remaining">未取得のみ</button>
+        <button type="button" class="filter-btn" data-filter="missable">⚠️ 時限・注意のみ</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       メインコンテンツ
+       ======================================================================== -->
+  <main id="appMain" class="main-content"></main>
+
+  <!-- ========================================================================
+       保存・復元モーダル
+       ======================================================================== -->
+  <div id="backupModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalTitle" class="modal-title">💾 保存・復元＆バックアップ</h2>
+        <button type="button" id="closeModalBtn" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="info-notice">
+        📱 <strong>ホーム画面アプリでの利用について：</strong><br>
+        GitHub Pages等のURLをSafariやChromeで開いて「ホーム画面に追加」すると、チェック内容は端末内へ自動保存されます。機種変更や万が一の備えとして、節目で下のセーブコードをメモに控えておくとさらに安心です。
+      </div>
+
+      <div class="modal-box">
+        <h3 class="modal-box-title">現在のセーブコード（全117項目）</h3>
+        <p class="modal-desc">チェックのたびに自動保存されます。バックアップや端末移行には下のコードをコピーしてください。</p>
+        <input type="text" id="exportCode" class="code-input" readonly aria-label="現在のセーブコード">
+        <button type="button" id="copyCodeBtn" class="modal-btn modal-btn-primary">📋 コードをコピー</button>
+      </div>
+
+      <div class="modal-box">
+        <h3 class="modal-box-title">セーブコードから復元</h3>
+        <p class="modal-desc">控えておいた「TOE2-」から始まるコードを貼り付けて復元します。</p>
+        <input type="text" id="importCode" class="code-input" placeholder="TOE2-..." autocomplete="off" autocorrect="off" spellcheck="false">
+        <div class="modal-btn-row">
+          <button type="button" id="pasteCodeBtn" class="modal-btn modal-btn-sub">📥 貼り付け</button>
+          <button type="button" id="restoreBtn" class="modal-btn modal-btn-primary">🔄 復元する</button>
+        </div>
+      </div>
+
+      <div class="modal-box" style="margin-bottom: 0;">
+        <h3 class="modal-box-title">全リセット</h3>
+        <p class="modal-desc">すべてのチェックを外して初期状態に戻します。</p>
+        <button type="button" id="resetStep1Btn" class="modal-btn modal-btn-danger">🗑 全リセット</button>
+        <div id="resetConfirm" class="reset-confirm">
+          <p class="modal-desc" style="color: var(--danger-text); font-weight: 800; margin-bottom: 4px;">本当にすべてのチェックを消去しますか？</p>
+          <div class="modal-btn-row" style="margin-top: 8px;">
+            <button type="button" id="resetCancelBtn" class="modal-btn modal-btn-sub">キャンセル</button>
+            <button type="button" id="resetExecBtn" class="modal-btn modal-btn-danger-solid">リセット実行</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. マスターデータ定義（レンズ60 + シェフ27 + サブ30 = 計117項目）
+         ====================================================================== */
+      const STORAGE_KEY = 'toe_eternia_checklist_v3';
+      const COOKIE_KEY = 'toe_eternia_save_v3';
+      const IDB_NAME = 'toe_eternia_checklist_db';
+      const IDB_STORE = 'saves';
+      const B64_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+
+      const LENS_REWARDS = [
+        { count: 10, name: 'コンボコマンド' },
+        { count: 20, name: 'インフェリマント' },
+        { count: 30, name: 'セレスティマント' },
+        { count: 40, name: 'イクストリーム' },
+        { count: 50, name: 'クローナシンボル' },
+        { count: 60, name: '称号レンズハンター' }
+      ];
+
+      // タブ1：レンズ（全60枚）
+      const LENS_SECTIONS = [
+        {
+          id: 'lens_inferia',
+          title: 'インフェリア編（27枚）',
+          afterBanner: {
+            level: 'warn',
+            icon: '⚡',
+            text: '霊峰ファロースを越えるとセレスティアへ！渡航前にインフェリアのレンズ・シェフ・時限サブイベントを確認'
+          },
+          items: [
+            { name: '最果ての村ラシュアン', count: 2 },
+            { name: 'ラシュアンの森', count: 1, memo: 'キール加入後の再訪時〜' },
+            { name: 'レグルス道場', count: 2 },
+            { name: '学問の街ミンツ', count: 2, memo: 'うち1枚はキール加入後' },
+            { name: '岩山の観測所', count: 1 },
+            { name: '望郷の洞窟', count: 1 },
+            { name: '木陰の村モルル', count: 1 },
+            { name: '水晶霊の河', count: 1 },
+            { name: 'いざないの密林', count: 1 },
+            { name: '王都インフェリア', count: 3, memo: 'うち1枚はじょうせんパス入手後' },
+            { name: 'インフェリア港', count: 1 },
+            { name: '定期連絡船', count: 1 },
+            { name: 'バロール港', count: 1 },
+            { name: '商業の町バロール', count: 1 },
+            { name: '風晶霊の空洞', count: 1 },
+            { name: '熱砂の町シャンバール', count: 2 },
+            { name: '火晶霊の谷', count: 1 },
+            { name: 'フィールド：インフェリア', count: 2, memo: '残り1枚は終盤・飛空艇後' },
+            { name: 'ファロース教会', count: 1 },
+            { name: '霊峰ファロース', count: 1, level: 'warn', note: 'クリアすると終盤までインフェリアに戻れないため渡航前に回収推奨' }
+          ]
+        },
+        {
+          id: 'lens_celestia',
+          title: 'セレスティア編（26枚）',
+          items: [
+            { name: '岬の砦', count: 1 },
+            { name: '晶霊の棲む町アイメン［初回］', count: 1, level: 'danger', note: '時限注意：氷晶霊の山クリア（アイメン崩壊）前に必ず回収' },
+            { name: '地晶霊の廃坑', count: 1 },
+            { name: 'チャットの小屋', count: 2 },
+            { name: 'バンエルティア号［船入手後］', count: 1 },
+            { name: '氷晶霊の山', count: 1, level: 'warn', note: '節目：ここをクリアするとアイメンが崩壊！突入前にアイメンの取り逃し確認' },
+            { name: '港町ペイルティ［雪解け後］', count: 2, memo: '氷晶霊の山クリア後' },
+            { name: '晶霊の棲む町アイメン［崩壊後］', count: 1 },
+            { name: '職人の町ティンシア', count: 2 },
+            { name: '雷晶霊の遺跡', count: 1 },
+            { name: 'バリル城', count: 2 },
+            { name: 'セイファート神殿', count: 1 },
+            { name: 'アイフリードの洞窟', count: 2 },
+            { name: 'バンエルティア号［潜水艇化後］', count: 2 },
+            { name: '歓喜の町ジイニ', count: 3, level: 'danger', note: '最重要時限：インフェリア闘技場「王国一決定戦」優勝前に3枚とも回収必須！優勝すると1枚消滅' },
+            { name: 'フィールド：セレスティア', count: 1 },
+            { name: 'アイフリードの台座', count: 1 },
+            { name: '闇の洞窟', count: 1 }
+          ]
+        },
+        {
+          id: 'lens_endgame',
+          title: '終盤・インフェリア帰還後＆飛空艇（7枚）',
+          items: [
+            { name: 'インシー・アジト3', count: 1, memo: 'インフェリア海底' },
+            { name: 'アイフリードの墓', count: 1, memo: 'インフェリア' },
+            { name: '晶霊温泉', count: 2, memo: 'インフェリア・要飛空艇' },
+            { name: 'フィールド：インフェリア', count: 1, memo: '要飛空艇' },
+            { name: 'ねこにんの里', count: 2, memo: 'セレスティア・要飛空艇' }
+          ]
+        }
+      ];
+
+      // タブ2：ワンダーシェフ（全27種）
+      const CHEF_SECTIONS = [
+        {
+          id: 'chef_inferia',
+          title: 'インフェリア（14種）',
+          beforeBanner: {
+            level: 'warn',
+            icon: '⚡',
+            text: '霊峰ファロースクリア後は終盤までインフェリアに戻れないため、渡航前の回収がおすすめです。'
+          },
+          items: [
+            { place: '最果ての村ラシュアン（キールの家）', dish: 'サンドイッチ' },
+            { place: '最果ての村ラシュアン（道具屋／旅人の店）', dish: 'オムライス' },
+            { place: 'レグルス道場（宿屋2階）', dish: 'にくなべ' },
+            { place: '学問の街ミンツ（学生食堂）', dish: 'ハンバーガー' },
+            { place: '木陰の村モルル（マゼットの家2階）', dish: 'フルーツジュース' },
+            { place: '木陰の村モルル（食材屋）', dish: 'やさいサラダ' },
+            { place: '王都インフェリア（ホテルインフェリア2階）', dish: 'クリームシチュー' },
+            { place: '王都インフェリア（王立劇場）', dish: 'ふわふわケーキ' },
+            { place: 'インフェリア港（食材屋「大公望」）', dish: 'さかななべ' },
+            { place: 'バロール港（港）', dish: 'いかリング' },
+            { place: '商業の町バロール（酒場2階）', dish: 'ステーキ' },
+            { place: '商業の町バロール（宿屋）', dish: 'グラタン' },
+            { place: '熱砂の町シャンバール（ビストロシャンバール）', dish: 'ペスカトーレ' },
+            { place: '熱砂の町シャンバール（宿屋）', dish: 'カルボナーラ' }
+          ]
+        },
+        {
+          id: 'chef_celestia',
+          title: 'セレスティア（13種）',
+          beforeBanner: {
+            level: 'danger',
+            icon: '🔴',
+            text: 'アイメンの2種（ザラメライス・あまにんどうふ）は氷晶霊の山クリア（アイメン崩壊）前に必ず回収！'
+          },
+          items: [
+            { place: '晶霊の棲む町アイメン（メルディの家）', dish: 'ザラメライス', level: 'danger', note: '時限注意：氷晶霊の山クリア（アイメン崩壊）前に回収必須' },
+            { place: '晶霊の棲む町アイメン（図書館）', dish: 'あまにんどうふ', level: 'danger', note: '時限注意：氷晶霊の山クリア（アイメン崩壊）前に回収必須' },
+            { place: 'チャットの小屋（応接間）', dish: 'ミツラーメン' },
+            { place: '港町ペイルティ（食材屋）', dish: 'エビチリリ' },
+            { place: '港町ペイルティ（宿屋2階）', dish: 'しぶずし' },
+            { place: '港町ペイルティ（池の前）', dish: 'ひやピリちゅうか', memo: '氷晶霊の山クリア（雪解け後）に出現' },
+            { place: '職人の町ティンシア（船具屋）', dish: 'おこげサンド' },
+            { place: '職人の町ティンシア（ホテルティンシア）', dish: 'スイートパフェ' },
+            { place: '廃墟の村ルイシカ（廃墟内）', dish: 'ホットボルシチ' },
+            { place: '廃墟の村ルイシカ（バリル邸2階）', dish: 'にがりマーボー' },
+            { place: '歓喜の町ジイニ（カジノ）', dish: 'からおでん' },
+            { place: '歓喜の町ジイニ（オークション会場）', dish: 'ぴりじゃが' },
+            { place: '歓喜の町ジイニ（本屋）', dish: 'しゃくねつカレー' }
+          ]
+        }
+      ];
+
+      // タブ3：サブイベント＆時限要素（全30件）
+      const SUB_SECTIONS = [
+        {
+          id: 'sub_inferia',
+          title: 'インフェリア編（霊峰ファロースクリア前まで：9件）',
+          beforeBanner: {
+            level: 'danger',
+            icon: '🔴',
+            text: '霊峰ファロースをクリアしてセレスティアへ渡ると、以下の時限イベント・称号は消滅します！'
+          },
+          items: [
+            { name: 'カトリーヌとピエール（ミンツ〜各地）', level: 'danger', note: '時限：霊峰ファロースクリア前まで｜報酬：称号「あいのネゴシエイター」等' },
+            { name: 'クレーメルボール［前半］（学問の街ミンツ）', level: 'danger', note: '時限：霊峰ファロースクリア前まで｜リッドの称号「ころがしめいじん」は渡航前限定' },
+            { name: 'グリップソード探し（王都インフェリア）', level: 'warn', note: '渡航前推奨｜報酬：スマッシュマント' },
+            { name: 'ウルタス・ブイ物語（王都インフェリア・王立劇場）', level: 'warn', note: '渡航前推奨｜報酬：ウルタスだいほん' },
+            { name: 'ホテルインフェリア宿泊イベント（王都インフェリア）', level: 'warn', note: '渡航前推奨｜宿泊時の会話イベント' },
+            { name: '泥棒少年ベッポの捕獲［前半］（商業の町バロール）', level: 'danger', note: '時限：レイス加入後〜霊峰ファロースクリア前まで｜捕獲後に宿屋前でルーンボトル受取必須（未達成だと終盤の後日談も消滅）' },
+            { name: '算術勝負・石取りゲーム［前半］（商業の町バロール）', level: 'danger', note: '時限：霊峰ファロースクリア前まで｜リッドの称号「さんじゅつせいねん」は渡航前限定' },
+            { name: '料理対決（熱砂の町シャンバール）', memo: '時期：ビストロシャンバール｜報酬：称号「みつぼしコック」等（オムライス→グラタン→ペスカトーレが必要）' },
+            { name: 'インフェリア各地ミニゲーム（ラシュアン河下り／シャンバルーン／テイルズクイズ）', memo: '随時｜称号・報酬回収' }
+          ]
+        },
+        {
+          id: 'sub_celestia',
+          title: 'セレスティア編（渡航後〜インフェリア帰還前：10件）',
+          beforeBanner: {
+            level: 'danger',
+            icon: '🔴',
+            text: '氷晶霊の山をクリアするとアイメンが崩壊！突入前にアイメン関連の3項目を必ず完了させてください'
+          },
+          items: [
+            { name: 'ボンズとキールの会話（晶霊の棲む町アイメン）', level: 'danger', note: '時限：アイメン図書館の徹夜イベント後〜アイメンを出る／崩壊前まで｜キールを先頭にしてボンズに話しかける限定イベント' },
+            { name: 'エタポケ2「ダンシング・メルディ」報告（晶霊の棲む町アイメン）', level: 'danger', note: '時限：氷晶霊の山クリア（アイメン崩壊）前まで｜1000点以上でアップロードしボンズに報告するとメルディ称号「フライングダンサー」入手（崩壊後はテクニカルリングのみ）' },
+            { name: 'アイメンのショップ限定品購入（晶霊の棲む町アイメン）', level: 'warn', note: '注意：氷晶霊の山クリア（アイメン崩壊）前まで｜崩壊後はショップ利用不可になるため図鑑コンプ狙いなら事前購入' },
+            { name: 'ホテルティンシア宿泊イベント（職人の町ティンシア）', memo: '時期：ティンシア到着後｜宿泊時の会話イベント' },
+            { name: 'フォッグの武器開発（職人の町ティンシア）', memo: '時期：フォッグ加入後〜｜パーツを集めてフォッグ専用武器5種を開発' },
+            { name: '放浪の画家リシテア・幸運のミアキス（ティンシア〜各地）', memo: '時期：フォッグ加入後〜｜報酬：フォッグの術技5種・キャンセラー' },
+            { name: 'チャットの技修得・アイフリードの挑戦状（チャットの小屋〜各地）', memo: '時期：チャット加入後〜｜報酬：チャットの術技4種' },
+            { name: 'バンエルティア号 オプション船室（バンエルティア号）', memo: '時期：船入手後〜｜船室増設イベント' },
+            { name: 'きっぷきりばさみ（ルイシカ駅〜アイメン）', memo: '時期：バリル城突入後〜｜ルイシカ駅の車掌から受注。報酬：セフィラ' },
+            { name: '闘技場「王国一決定戦」前のジイニ確認（歓喜の町ジイニ）', level: 'danger', note: '最重要時限：インフェリア闘技場「王国一決定戦」優勝前｜優勝するとジイニのレンズ1枚が消滅するため、先にジイニのレンズ3枚回収を確認！' }
+          ]
+        },
+        {
+          id: 'sub_endgame',
+          title: '終盤・インフェリア帰還後〜クリア前（11件）',
+          items: [
+            { name: '泥棒少年ベッポ［後日談］（商業の町バロール・道具屋）', level: 'warn', note: '条件：前半クリア済＆インフェリア帰還後｜道具屋のベッポに2回話しかけると「ドエニスのポプリ」入手' },
+            { name: 'クレーメルボール［後半］＆算術勝負［後半］（ミンツ／バロール）', memo: '時期：インフェリア帰還後｜報酬・称号が変化（プロボウラー、ミラクルチャーム等）' },
+            { name: '漆黒の翼（歓喜の町ジイニ〜各地）', memo: '時期：終盤｜漆黒の翼イベント。報酬：ウルタスだいほん等' },
+            { name: 'ピコハンリベンジ（チャットの小屋）', memo: '時期：終盤｜報酬：装飾品「ピコハンリベンジ」' },
+            { name: 'リバヴィウス鉱の武器・ラストフェンサー（アイメン［崩壊後］）', memo: '時期：終盤｜リッドの強力武器「ラストフェンサー」入手' },
+            { name: '飛空艇入手・光の玉＆闇の玉（アイフリードの墓・シゼル城）', memo: '時期：終盤｜バンエルティア号の飛空艇解放' },
+            { name: 'ラシュアン村長の腰痛（最果ての村ラシュアン）', memo: '時期：終盤｜報酬：ウィンドベル' },
+            { name: '晶霊温泉イベント（晶霊温泉・要飛空艇）', memo: '時期：飛空艇入手後｜温泉イベント（レンズ2枚も回収）' },
+            { name: 'セレスティア七大秘宝（各地）', memo: '時期：終盤〜飛空艇後｜コルレーンのつぼ／アジトに刺さった剣(S・D)／ブッシュベイビー／デッキブラシ／ねこにんの里／レジュームリング等' },
+            { name: 'エクストラダンジョン制覇（各地）', memo: '時期：終盤〜クリア後｜闇の洞窟／沈没船／ファロース教会地下／きらめきの塔／ネレイドの迷宮' },
+            { name: '［参考］称号「さいそくのおとこ」（シゼル城到達時）', level: 'warn', note: '時限条件：プレイ時間20時間以内にシゼル城到達｜じっくり探索する周回では無理に狙わなくてOK（2周目向け）' }
+          ]
+        }
+      ];
+
+      // 全117ビットのインデックス割り当て（0〜59:レンズ, 60〜86:シェフ, 87〜116:サブ）
+      let cursor = 0;
+      LENS_SECTIONS.forEach(function (sec) {
+        sec.items.forEach(function (item) {
+          item.startBit = cursor;
+          cursor += item.count;
+        });
+      });
+      const LENS_TOTAL = cursor; // 60
+
+      CHEF_SECTIONS.forEach(function (sec) {
+        sec.items.forEach(function (item) {
+          item.bit = cursor++;
+        });
+      });
+      const CHEF_TOTAL = cursor - LENS_TOTAL; // 27
+
+      SUB_SECTIONS.forEach(function (sec) {
+        sec.items.forEach(function (item) {
+          item.bit = cursor++;
+        });
+      });
+      const SUB_TOTAL = cursor - LENS_TOTAL - CHEF_TOTAL; // 30
+      const GRAND_TOTAL = cursor; // 117
+
+      /* ======================================================================
+         2. 状態管理 & 三重自動保存（localStorage + IndexedDB + Cookie）
+         ====================================================================== */
+      let bits = new Array(GRAND_TOTAL).fill(false);
+      let activeTab = 'lens';     // 'lens' | 'chef' | 'sub'
+      let activeFilter = 'all';   // 'all' | 'remaining' | 'missable'
+      let collapsed = {};
+      let toastTimer = null;
+
+      // 117ビットを20文字のBase64URL風文字列（TOE2-XXXXXXXXXXXXXXXXXXXX）へエンコード
+      function encodeBits(bitArr) {
+        let out = '';
+        for (let i = 0; i < 120; i += 6) {
+          let val = 0;
+          for (let j = 0; j < 6; j++) {
+            const idx = i + j;
+            if (idx < GRAND_TOTAL && bitArr[idx]) {
+              val |= (1 << (5 - j));
+            }
+          }
+          out += B64_CHARS[val];
+        }
+        return 'TOE2-' + out;
+      }
+
+      // TOE2-コードから117ビット配列へデコード
+      function decodeBits(raw) {
+        if (!raw || typeof raw !== 'string') return null;
+        const trimmed = raw.trim();
+        if (!trimmed.startsWith('TOE2-')) return null;
+        const body = trimmed.slice(5);
+        if (body.length !== 20) return null;
+
+        const nextBits = new Array(GRAND_TOTAL).fill(false);
+        for (let i = 0; i < 20; i++) {
+          const val = B64_CHARS.indexOf(body[i]);
+          if (val === -1) return null;
+          for (let j = 0; j < 6; j++) {
+            const idx = i * 6 + j;
+            if (idx < GRAND_TOTAL) {
+              nextBits[idx] = Boolean(val & (1 << (5 - j)));
+            }
+          }
+        }
+        return nextBits;
+      }
+
+      // 層1: localStorage
+      function writeLocalStorage(code) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, code);
+        } catch (e) {}
+      }
+
+      function readLocalStorage() {
+        try {
+          return window.localStorage.getItem(STORAGE_KEY);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // 層2: Cookie（1年間有効・SameSite=Lax）
+      function writeCookie(code) {
+        try {
+          document.cookie = COOKIE_KEY + '=' + encodeURIComponent(code) + '; max-age=31536000; path=/; SameSite=Lax';
+        } catch (e) {}
+      }
+
+      function readCookie() {
+        try {
+          const prefix = COOKIE_KEY + '=';
+          const parts = document.cookie.split(';');
+          for (let i = 0; i < parts.length; i++) {
+            const c = parts[i].trim();
+            if (c.indexOf(prefix) === 0) {
+              return decodeURIComponent(c.substring(prefix.length));
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      // 層3: IndexedDB
+      function openIdb() {
+        return new Promise(function (resolve, reject) {
+          if (!window.indexedDB) {
+            reject(new Error('No IndexedDB'));
+            return;
+          }
+          try {
+            const req = window.indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = function (e) {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE);
+              }
+            };
+            req.onsuccess = function (e) {
+              resolve(e.target.result);
+            };
+            req.onerror = function () {
+              reject(req.error);
+            };
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      function writeIndexedDB(code) {
+        return openIdb().then(function (db) {
+          return new Promise(function (resolve) {
+            try {
+              const tx = db.transaction(IDB_STORE, 'readwrite');
+              tx.objectStore(IDB_STORE).put(code, STORAGE_KEY);
+              tx.oncomplete = function () {
+                db.close();
+                resolve();
+              };
+              tx.onerror = function () {
+                db.close();
+                resolve();
+              };
+            } catch (e) {
+              db.close();
+              resolve();
+            }
+          });
+        }).catch(function () {});
+      }
+
+      function readIndexedDB() {
+        return openIdb().then(function (db) {
+          return new Promise(function (resolve) {
+            try {
+              const tx = db.transaction(IDB_STORE, 'readonly');
+              const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+              req.onsuccess = function () {
+                db.close();
+                resolve(req.result || null);
+              };
+              req.onerror = function () {
+                db.close();
+                resolve(null);
+              };
+            } catch (e) {
+              db.close();
+              resolve(null);
+            }
+          });
+        }).catch(function () {
+          return null;
+        });
+      }
+
+      // 3層すべてへ同時保存
+      function saveAllLayers(showSavedToast) {
+        const code = encodeBits(bits);
+        writeLocalStorage(code);
+        writeCookie(code);
+        writeIndexedDB(code);
+
+        if (showSavedToast) {
+          showToast('自動保存済み');
+        }
+      }
+
+      // 3層から有効なデータを読み込み、全層へ同期
+      function loadFromAllLayers() {
+        const lsCode = readLocalStorage();
+        const ckCode = readCookie();
+
+        // まずは同期的に読める localStorage / Cookie を確認
+        const syncCode = (lsCode && decodeBits(lsCode)) ? lsCode : ((ckCode && decodeBits(ckCode)) ? ckCode : null);
+        if (syncCode) {
+          const decoded = decodeBits(syncCode);
+          if (decoded) {
+            bits = decoded;
+            writeLocalStorage(syncCode);
+            writeCookie(syncCode);
+            writeIndexedDB(syncCode);
+          }
+        }
+
+        // 非同期で IndexedDB も確認し、他層が空だった場合は復元・同期
+        readIndexedDB().then(function (idbCode) {
+          if (!idbCode) {
+            if (syncCode) writeIndexedDB(syncCode);
+            return;
+          }
+          const decodedIdb = decodeBits(idbCode);
+          if (!decodedIdb) return;
+
+          if (!syncCode) {
+            bits = decodedIdb;
+            writeLocalStorage(idbCode);
+            writeCookie(idbCode);
+            renderAll();
+          } else if (idbCode !== syncCode) {
+            writeIndexedDB(syncCode);
+          }
+        });
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 1800);
+      }
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ======================================================================
+         3. 集計＆レンダリング
+         ====================================================================== */
+      function countRange(start, len) {
+        let c = 0;
+        for (let i = start; i < start + len; i++) {
+          if (bits[i]) c++;
+        }
+        return c;
+      }
+
+      function renderHeaderCounts() {
+        const lensDone = countRange(0, LENS_TOTAL);
+        const chefDone = countRange(LENS_TOTAL, CHEF_TOTAL);
+        const subDone = countRange(LENS_TOTAL + CHEF_TOTAL, SUB_TOTAL);
+
+        document.getElementById('tabCountLens').textContent = lensDone + '/' + LENS_TOTAL;
+        document.getElementById('tabCountChef').textContent = chefDone + '/' + CHEF_TOTAL;
+        document.getElementById('tabCountSub').textContent = subDone + '/' + SUB_TOTAL;
+      }
+
+      function renderBanner(banner) {
+        if (!banner) return '';
+        return (
+          '<div class="checkpoint-banner ' + banner.level + '">' +
+            '<span class="checkpoint-icon">' + banner.icon + '</span>' +
+            '<div>' + esc(banner.text) + '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderNoteHtml(item) {
+        let html = '';
+        if (item.level === 'danger' && item.note) {
+          html += '<div class="note-line note-danger"><span class="tag-pill tag-danger">🔴 時限</span>' + esc(item.note) + '</div>';
+        } else if (item.level === 'warn' && item.note) {
+          html += '<div class="note-line note-warn"><span class="tag-pill tag-warn">⚠️ 注意</span>' + esc(item.note) + '</div>';
+        }
+        if (item.memo) {
+          html += '<div class="note-line note-memo">📝 ' + esc(item.memo) + '</div>';
+        }
+        return html;
+      }
+
+      function renderLensTab() {
+        const lensDone = countRange(0, LENS_TOTAL);
+        let html = '';
+
+        // イレーヌ報酬進捗チップ
+        html += '<div class="reward-strip">';
+        html += '<div class="reward-strip-title"><span>🎁 イレーヌ報酬（シャンバール／ティンシア）</span><span>' + lensDone + ' / 60枚</span></div>';
+        html += '<div class="reward-chips">';
+        LENS_REWARDS.forEach(function (r) {
+          const ok = lensDone >= r.count;
+          html +=
+            '<div class="reward-chip' + (ok ? ' achieved' : '') + '">' +
+              '<span class="reward-chip-num">' + (ok ? '✓ ' : '') + r.count + '枚</span>' +
+              '<span>' + esc(r.name) + '</span>' +
+            '</div>';
+        });
+        html += '</div></div>';
+
+        let visibleCount = 0;
+        const circled = ['①', '②', '③'];
+
+        LENS_SECTIONS.forEach(function (sec) {
+          let secTotal = 0;
+          let secDone = 0;
+          let itemsHtml = '';
+
+          sec.items.forEach(function (item) {
+            secTotal += item.count;
+            let itemDone = 0;
+            for (let i = 0; i < item.count; i++) {
+              if (bits[item.startBit + i]) itemDone++;
+            }
+            secDone += itemDone;
+            const isComplete = itemDone === item.count;
+            const isMissable = item.level === 'danger' || item.level === 'warn';
+
+            if (activeFilter === 'remaining' && isComplete) return;
+            if (activeFilter === 'missable' && !isMissable) return;
+            visibleCount++;
+
+            let btns = '';
+            for (let i = 0; i < item.count; i++) {
+              const bIdx = item.startBit + i;
+              const on = bits[bIdx];
+              const label = item.count === 1
+                ? (on ? '✓ 取得済' : '取得')
+                : (on ? '✓ ' + circled[i] : circled[i]);
+              btns +=
+                '<button type="button" class="check-btn' + (on ? ' checked' : '') + '" data-bit="' + bIdx + '" aria-pressed="' + on + '">' +
+                  label +
+                '</button>';
+            }
+
+            itemsHtml +=
+              '<article class="item-card' + (isComplete ? ' completed' : '') + '">' +
+                '<div class="card-top">' +
+                  '<div class="card-title-wrap"><h3 class="card-title">' + esc(item.name) + '</h3></div>' +
+                  '<span class="card-meta-badge">' + (isComplete ? '✓ 完了' : itemDone + '/' + item.count) + '</span>' +
+                '</div>' +
+                renderNoteHtml(item) +
+                '<div class="lens-btn-row">' + btns + '</div>' +
+              '</article>';
+          });
+
+          if (!itemsHtml) return;
+          const isCol = Boolean(collapsed[sec.id]);
+          html +=
+            '<section class="section-block' + (isCol ? ' collapsed' : '') + '">' +
+              '<button type="button" class="section-header" data-sec="' + sec.id + '">' +
+                '<span class="section-title-wrap"><span class="section-chevron">▼</span><span class="section-title">' + esc(sec.title) + '</span></span>' +
+                '<span class="section-count' + (secDone === secTotal ? ' done' : '') + '">' + secDone + '/' + secTotal + '</span>' +
+              '</button>' +
+              '<div class="section-list">' +
+                itemsHtml +
+                (activeFilter === 'all' ? renderBanner(sec.afterBanner) : '') +
+              '</div>' +
+            '</section>';
+        });
+
+        if (visibleCount === 0) {
+          html += '<div class="empty-box">該当するレンズ項目はありません。</div>';
+        }
+        return html;
+      }
+
+      function renderSingleListTab(sections, type) {
+        let html = '';
+        let visibleCount = 0;
+
+        sections.forEach(function (sec) {
+          let secTotal = sec.items.length;
+          let secDone = 0;
+          let itemsHtml = '';
+
+          sec.items.forEach(function (item) {
+            const on = bits[item.bit];
+            if (on) secDone++;
+            const isMissable = item.level === 'danger' || item.level === 'warn';
+
+            if (activeFilter === 'remaining' && on) return;
+            if (activeFilter === 'missable' && !isMissable) return;
+            visibleCount++;
+
+            const titleText = type === 'chef' ? item.dish : item.name;
+            const subText = type === 'chef' ? '📍 ' + item.place : '';
+
+            itemsHtml +=
+              '<article class="item-card' + (on ? ' completed' : '') + '">' +
+                '<div class="single-row-card" data-bit="' + item.bit + '">' +
+                  '<button type="button" class="single-check-circle' + (on ? ' checked' : '') + '" data-bit="' + item.bit + '" aria-pressed="' + on + '">' +
+                    (on ? '✓' : '') +
+                  '</button>' +
+                  '<div class="card-title-wrap">' +
+                    '<h3 class="card-title">' + esc(titleText) + '</h3>' +
+                    (subText ? '<div class="card-sub">' + esc(subText) + '</div>' : '') +
+                    renderNoteHtml(item) +
+                  '</div>' +
+                '</div>' +
+              '</article>';
+          });
+
+          if (!itemsHtml) return;
+          const isCol = Boolean(collapsed[sec.id]);
+          html +=
+            '<section class="section-block' + (isCol ? ' collapsed' : '') + '">' +
+              '<button type="button" class="section-header" data-sec="' + sec.id + '">' +
+                '<span class="section-title-wrap"><span class="section-chevron">▼</span><span class="section-title">' + esc(sec.title) + '</span></span>' +
+                '<span class="section-count' + (secDone === secTotal ? ' done' : '') + '">' + secDone + '/' + secTotal + '</span>' +
+              '</button>' +
+              '<div class="section-list">' +
+                (activeFilter !== 'remaining' ? renderBanner(sec.beforeBanner) : '') +
+                itemsHtml +
+              '</div>' +
+            '</section>';
+        });
+
+        if (visibleCount === 0) {
+          html += '<div class="empty-box">該当する項目はありません。</div>';
+        }
+        return html;
+      }
+
+      function renderAll() {
+        renderHeaderCounts();
+        const main = document.getElementById('appMain');
+        if (activeTab === 'lens') {
+          main.innerHTML = renderLensTab();
+        } else if (activeTab === 'chef') {
+          main.innerHTML = renderSingleListTab(CHEF_SECTIONS, 'chef');
+        } else {
+          main.innerHTML = renderSingleListTab(SUB_SECTIONS, 'sub');
+        }
+      }
+
+      /* ======================================================================
+         4. イベント設定
+         ====================================================================== */
+      // チェック操作 & セクション開閉
+      document.getElementById('appMain').addEventListener('click', function (e) {
+        const bitTarget = e.target.closest('[data-bit]');
+        if (bitTarget) {
+          const idx = parseInt(bitTarget.getAttribute('data-bit'), 10);
+          if (!isNaN(idx) && idx >= 0 && idx < GRAND_TOTAL) {
+            bits[idx] = !bits[idx];
+            saveAllLayers(true);
+            renderAll();
+          }
+          return;
+        }
+
+        const secBtn = e.target.closest('[data-sec]');
+        if (secBtn) {
+          const id = secBtn.getAttribute('data-sec');
+          collapsed[id] = !collapsed[id];
+          renderAll();
+        }
+      });
+
+      // タブ切替
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeTab = this.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(function (b) {
+            const isAct = b.getAttribute('data-tab') === activeTab;
+            b.classList.toggle('active', isAct);
+            b.setAttribute('aria-selected', String(isAct));
+          });
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // フィルター切替
+      document.querySelectorAll('.filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = this.getAttribute('data-filter');
+          document.querySelectorAll('.filter-btn').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-filter') === activeFilter);
+          });
+          renderAll();
+        });
+      });
+
+      // モーダル操作
+      const modal = document.getElementById('backupModal');
+      const exportInput = document.getElementById('exportCode');
+      const importInput = document.getElementById('importCode');
+      const resetConfirm = document.getElementById('resetConfirm');
+
+      function openModal() {
+        exportInput.value = encodeBits(bits);
+        importInput.value = '';
+        resetConfirm.classList.remove('open');
+        modal.classList.add('open');
+      }
+
+      function closeModal() {
+        modal.classList.remove('open');
+      }
+
+      document.getElementById('openModalBtn').addEventListener('click', openModal);
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeModal();
+      });
+
+      // セーブコードコピー（iframe制限下でも動作するexecCommand方式）
+      document.getElementById('copyCodeBtn').addEventListener('click', function () {
+        try {
+          exportInput.focus();
+          exportInput.select();
+          exportInput.setSelectionRange(0, exportInput.value.length);
+          const ok = document.execCommand('copy');
+          showToast(ok ? 'セーブコードをコピーしました' : 'コードを選択しました（手動コピーしてください）');
+        } catch (e) {
+          showToast('コードを手動でコピーしてください');
+        }
+      });
+
+      // クリップボードから1タップ貼り付け
+      document.getElementById('pasteCodeBtn').addEventListener('click', function () {
+        if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+          navigator.clipboard.readText().then(function (text) {
+            if (text) {
+              importInput.value = text.trim();
+              showToast('貼り付けました！「復元する」を押してください');
+            } else {
+              importInput.focus();
+              showToast('上の入力欄をタップしてペーストしてください');
+            }
+          }).catch(function () {
+            importInput.focus();
+            showToast('上の入力欄をタップしてペーストしてください');
+          });
+        } else {
+          importInput.focus();
+          showToast('上の入力欄をタップしてペーストしてください');
+        }
+      });
+
+      // セーブコード復元
+      document.getElementById('restoreBtn').addEventListener('click', function () {
+        const decoded = decodeBits(importInput.value);
+        if (!decoded) {
+          showToast('コード形式が正しくありません（TOE2-＋20文字）');
+          return;
+        }
+        bits = decoded;
+        saveAllLayers(false);
+        renderAll();
+        closeModal();
+        showToast('全117項目のデータを復元しました！');
+      });
+
+      // 全リセット
+      document.getElementById('resetStep1Btn').addEventListener('click', function () {
+        resetConfirm.classList.add('open');
+      });
+      document.getElementById('resetCancelBtn').addEventListener('click', function () {
+        resetConfirm.classList.remove('open');
+      });
+      document.getElementById('resetExecBtn').addEventListener('click', function () {
+        bits = new Array(GRAND_TOTAL).fill(false);
+        saveAllLayers(false);
+        renderAll();
+        closeModal();
+        showToast('チェック状態をリセットしました');
+      });
+
+      // ページ非表示・遷移直前にも念のため保存
+      window.addEventListener('pagehide', function () {
+        saveAllLayers(false);
+      });
+
+      /* ======================================================================
+         5. 初期化
+         ====================================================================== */
+      loadFromAllLayers();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
