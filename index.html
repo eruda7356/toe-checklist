@@ -467,6 +467,41 @@
       color: #FFFFFF;
     }
 
+    /* レンズ隠し場所メモ（案A：地名下に控えめな小文字で常時表示） */
+    .lens-places {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .lens-place-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .lens-place-num {
+      flex-shrink: 0;
+      font-weight: 700;
+      color: var(--text-sub);
+      min-width: 14px;
+    }
+
+    .lens-place-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lens-place-row.done {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
     /* 注釈・タグ */
     .note-line {
       margin-top: 7px;
@@ -901,61 +936,354 @@
             text: '霊峰ファロースを越えるとセレスティアへ！渡航前にインフェリアのレンズ・シェフ・時限サブイベントを確認'
           },
           items: [
-            { name: '最果ての村ラシュアン', count: 2 },
-            { name: 'ラシュアンの森', count: 1, memo: 'キール加入後の再訪時〜' },
-            { name: 'レグルス道場', count: 2 },
-            { name: '学問の街ミンツ', count: 2, memo: 'うち1枚はキール加入後' },
-            { name: '岩山の観測所', count: 1 },
-            { name: '望郷の洞窟', count: 1 },
-            { name: '木陰の村モルル', count: 1 },
-            { name: '水晶霊の河', count: 1 },
-            { name: 'いざないの密林', count: 1 },
-            { name: '王都インフェリア', count: 3, memo: 'うち1枚はじょうせんパス入手後' },
-            { name: 'インフェリア港', count: 1 },
-            { name: '定期連絡船', count: 1 },
-            { name: 'バロール港', count: 1 },
-            { name: '商業の町バロール', count: 1 },
-            { name: '風晶霊の空洞', count: 1 },
-            { name: '熱砂の町シャンバール', count: 2 },
-            { name: '火晶霊の谷', count: 1 },
-            { name: 'フィールド：インフェリア', count: 2, memo: '残り1枚は終盤・飛空艇後' },
-            { name: 'ファロース教会', count: 1 },
-            { name: '霊峰ファロース', count: 1, level: 'warn', note: 'クリアすると終盤までインフェリアに戻れないため渡航前に回収推奨' }
+            {
+              name: '最果ての村ラシュアン',
+              count: 2,
+              places: [
+                'リッドの家・地下室右奥の箱',
+                '村入口左・風車小屋の扉'
+              ]
+            },
+            {
+              name: 'ラシュアンの森',
+              count: 1,
+              memo: 'キール加入後の再訪時〜',
+              places: [
+                'クレーメルクラフト残骸の左側（キール加入後）'
+              ]
+            },
+            {
+              name: 'レグルス道場',
+              count: 2,
+              places: [
+                '4つ扉の左から3番目（上級者の部屋）右下のテーブル付近',
+                '左から4番目（晶霊術の部屋）左側のピンクの小箱'
+              ]
+            },
+            {
+              name: '学問の街ミンツ',
+              count: 2,
+              memo: 'うち1枚はキール加入後',
+              places: [
+                '運動場（グラウンド）階段上・左の木陰',
+                '大学2階・水晶霊研究室の機械（キール加入後）'
+              ]
+            },
+            {
+              name: '岩山の観測所',
+              count: 1,
+              places: [
+                '階段下の机近く・宝箱左の木箱'
+              ]
+            },
+            {
+              name: '望郷の洞窟',
+              count: 1,
+              places: [
+                'エッグベア親子の先・突き当たりの薪（木材）の山'
+              ]
+            },
+            {
+              name: '木陰の村モルル',
+              count: 1,
+              places: [
+                'マゼットの家・1階居間の暖炉'
+              ]
+            },
+            {
+              name: '水晶霊の河',
+              count: 1,
+              places: [
+                '入口マップ中央・川に囲まれた木の木陰'
+              ]
+            },
+            {
+              name: 'いざないの密林',
+              count: 1,
+              places: [
+                '5体の石像の広間・中央石像のさらに奥'
+              ]
+            },
+            {
+              name: '王都インフェリア',
+              count: 3,
+              memo: 'うち1枚はじょうせんパス入手後',
+              places: [
+                '王立劇場・受付右の観葉植物',
+                'インフェリア城・西塔客間（宿泊部屋）のタンス',
+                '王立天文台・観測室下側の本棚／書類（じょうせんパス入手後）'
+              ]
+            },
+            {
+              name: 'インフェリア港',
+              count: 1,
+              places: [
+                'バロール行き乗り場・左側のタル'
+              ]
+            },
+            {
+              name: '定期連絡船',
+              count: 1,
+              places: [
+                '二等船室・商人がいる部屋奥の壺'
+              ]
+            },
+            {
+              name: 'バロール港',
+              count: 1,
+              places: [
+                '左下・白いテントの影'
+              ]
+            },
+            {
+              name: '商業の町バロール',
+              count: 1,
+              places: [
+                '貴金属店「アナガチ」店内の金の壺'
+              ]
+            },
+            {
+              name: '風晶霊の空洞',
+              count: 1,
+              places: [
+                '落とし穴のあるフロア（中央宝箱マップ）右上のくぼみ'
+              ]
+            },
+            {
+              name: '熱砂の町シャンバール',
+              count: 2,
+              places: [
+                '海岸側（バルーンマスター付近）の噴水',
+                'ビストロシャンバール2階・右側の客席'
+              ]
+            },
+            {
+              name: '火晶霊の谷',
+              count: 1,
+              places: [
+                'ソーサラーリングで開ける1番手前（下）の部屋・敵撃破後の宝箱'
+              ]
+            },
+            {
+              name: 'フィールド：インフェリア',
+              count: 2,
+              memo: '残り1枚は終盤・飛空艇後',
+              places: [
+                '風晶霊の空洞の南西 GPS(14,74)',
+                'シャンバール北西の島 GPS(162,45)'
+              ]
+            },
+            {
+              name: 'ファロース教会',
+              count: 1,
+              places: [
+                '休憩部屋（寝室）の左奥タンス'
+              ]
+            },
+            {
+              name: '霊峰ファロース',
+              count: 1,
+              level: 'warn',
+              note: 'クリアすると終盤までインフェリアに戻れないため渡航前に回収推奨',
+              places: [
+                '山頂のロードポイント裏の岩陰'
+              ]
+            }
           ]
         },
         {
           id: 'lens_celestia',
           title: 'セレスティア編（26枚）',
           items: [
-            { name: '岬の砦', count: 1 },
-            { name: '晶霊の棲む町アイメン［初回］', count: 1, level: 'danger', note: '時限注意：氷晶霊の山クリア（アイメン崩壊）前に必ず回収' },
-            { name: '地晶霊の廃坑', count: 1 },
-            { name: 'チャットの小屋', count: 2 },
-            { name: 'バンエルティア号［船入手後］', count: 1 },
-            { name: '氷晶霊の山', count: 1, level: 'warn', note: '節目：ここをクリアするとアイメンが崩壊！突入前にアイメンの取り逃し確認' },
-            { name: '港町ペイルティ［雪解け後］', count: 2, memo: '氷晶霊の山クリア後' },
-            { name: '晶霊の棲む町アイメン［崩壊後］', count: 1 },
-            { name: '職人の町ティンシア', count: 2 },
-            { name: '雷晶霊の遺跡', count: 1 },
-            { name: 'バリル城', count: 2 },
-            { name: 'セイファート神殿', count: 1 },
-            { name: 'アイフリードの洞窟', count: 2 },
-            { name: 'バンエルティア号［潜水艇化後］', count: 2 },
-            { name: '歓喜の町ジイニ', count: 3, level: 'danger', note: '最重要時限：インフェリア闘技場「王国一決定戦」優勝前に3枚とも回収必須！優勝すると1枚消滅' },
-            { name: 'フィールド：セレスティア', count: 1 },
-            { name: 'アイフリードの台座', count: 1 },
-            { name: '闇の洞窟', count: 1 }
+            {
+              name: '岬の砦',
+              count: 1,
+              places: [
+                '屋外・休憩所へ降りる階段右上のくぼみ'
+              ]
+            },
+            {
+              name: '晶霊の棲む町アイメン［初回］',
+              count: 1,
+              level: 'danger',
+              note: '時限注意：氷晶霊の山クリア（アイメン崩壊）前に必ず回収',
+              places: [
+                'メルディの家・1階居間のテーブル'
+              ]
+            },
+            {
+              name: '地晶霊の廃坑',
+              count: 1,
+              places: [
+                '最奥・ノームの集落左下（家の裏・小道の奥）'
+              ]
+            },
+            {
+              name: 'チャットの小屋',
+              count: 2,
+              places: [
+                '地下4階・左奥の部屋（キッチン内の木箱）',
+                '地下1階・右奥のタル部屋（右隅の芋箱）'
+              ]
+            },
+            {
+              name: 'バンエルティア号［船入手後］',
+              count: 1,
+              places: [
+                '機関室・エンジンの裏'
+              ]
+            },
+            {
+              name: '氷晶霊の山',
+              count: 1,
+              level: 'warn',
+              note: '節目：ここをクリアするとアイメンが崩壊！突入前にアイメンの取り逃し確認',
+              places: [
+                '山頂付近・雪崩が起きたあとに積もる雪の塊の中'
+              ]
+            },
+            {
+              name: '港町ペイルティ［雪解け後］',
+              count: 2,
+              memo: '氷晶霊の山クリア後',
+              places: [
+                '左側出口・青い屋根の屋台裏の茂み',
+                '港入口の階段横・カニの箱／山'
+              ]
+            },
+            {
+              name: '晶霊の棲む町アイメン［崩壊後］',
+              count: 1,
+              places: [
+                '武器屋「バプス：アイメン」のショーケース'
+              ]
+            },
+            {
+              name: '職人の町ティンシア',
+              count: 2,
+              places: [
+                '武器屋向かい・ノームの銅像正面',
+                'アジト司令官室（フォッグの部屋）奥の宝箱'
+              ]
+            },
+            {
+              name: '雷晶霊の遺跡',
+              count: 1,
+              places: [
+                '遺跡入口フロアの石板（2回調べる）'
+              ]
+            },
+            {
+              name: 'バリル城',
+              count: 2,
+              places: [
+                '港の桟橋上側にあるタル',
+                '右塔の隠し通路（制御室手前）の宝箱'
+              ]
+            },
+            {
+              name: 'セイファート神殿',
+              count: 1,
+              places: [
+                '入口右の丸いガラス（青いカプセル右下）'
+              ]
+            },
+            {
+              name: 'アイフリードの洞窟',
+              count: 2,
+              places: [
+                '入口右側に積まれた木箱',
+                'アイフリード像の部屋・壁のドクロ碇'
+              ]
+            },
+            {
+              name: 'バンエルティア号［潜水艇化後］',
+              count: 2,
+              places: [
+                '展望室のタル',
+                '潜水艇格納庫・水色の潜水艇の先端'
+              ]
+            },
+            {
+              name: '歓喜の町ジイニ',
+              count: 3,
+              level: 'danger',
+              note: '最重要時限：インフェリア闘技場「王国一決定戦」優勝前に3枚とも回収必須！優勝すると1枚消滅',
+              places: [
+                'カジノのスロット付近',
+                'オークション会場・右奥の机',
+                'ダンス会場・受付右奥のストーブ'
+              ]
+            },
+            {
+              name: 'フィールド：セレスティア',
+              count: 1,
+              places: [
+                'ペイルティ南東／ジイニ北 GPS(60,126)'
+              ]
+            },
+            {
+              name: 'アイフリードの台座',
+              count: 1,
+              places: [
+                '中央の機械（装置）'
+              ]
+            },
+            {
+              name: '闇の洞窟',
+              count: 1,
+              places: [
+                '最下層フロア左上・光る敵シンボル（死神）下の宝箱'
+              ]
+            }
           ]
         },
         {
           id: 'lens_endgame',
           title: '終盤・インフェリア帰還後＆飛空艇（7枚）',
           items: [
-            { name: 'インシー・アジト3', count: 1, memo: 'インフェリア海底' },
-            { name: 'アイフリードの墓', count: 1, memo: 'インフェリア' },
-            { name: '晶霊温泉', count: 2, memo: 'インフェリア・要飛空艇' },
-            { name: 'フィールド：インフェリア', count: 1, memo: '要飛空艇' },
-            { name: 'ねこにんの里', count: 2, memo: 'セレスティア・要飛空艇' }
+            {
+              name: 'インシー・アジト3',
+              count: 1,
+              memo: 'インフェリア海底',
+              places: [
+                'インフェリア海底 GPS(142,1) 宝箱の部屋左下のイソギンチャク'
+              ]
+            },
+            {
+              name: 'アイフリードの墓',
+              count: 1,
+              memo: 'インフェリア',
+              places: [
+                'お化け屋敷風（和風）マップの賽銭箱'
+              ]
+            },
+            {
+              name: '晶霊温泉',
+              count: 2,
+              memo: 'インフェリア・要飛空艇',
+              places: [
+                '屋外のドラム缶風呂',
+                '男性更衣室の鏡（洗面所）'
+              ]
+            },
+            {
+              name: 'フィールド：インフェリア',
+              count: 1,
+              memo: '要飛空艇',
+              places: [
+                'いざないの密林の北 GPS(160,131)'
+              ]
+            },
+            {
+              name: 'ねこにんの里',
+              count: 2,
+              memo: 'セレスティア・要飛空艇',
+              places: [
+                '青い家（入口近くの民家）1階の壺',
+                'ピンクの家（倉庫）の野菜の箱／袋'
+              ]
+            }
           ]
         }
       ];
@@ -1409,6 +1737,10 @@
             visibleCount++;
 
             let btns = '';
+            let placesHtml = '';
+            if (Array.isArray(item.places) && item.places.length > 0) {
+              placesHtml = '<div class="lens-places">';
+            }
             for (let i = 0; i < item.count; i++) {
               const bIdx = item.startBit + i;
               const on = bits[bIdx];
@@ -1419,6 +1751,17 @@
                 '<button type="button" class="check-btn' + (on ? ' checked' : '') + '" data-bit="' + bIdx + '" aria-pressed="' + on + '">' +
                   label +
                 '</button>';
+              if (Array.isArray(item.places) && item.places[i]) {
+                const prefix = item.count === 1 ? '・' : circled[i];
+                placesHtml +=
+                  '<div class="lens-place-row' + (on ? ' done' : '') + '">' +
+                    '<span class="lens-place-num">' + prefix + '</span>' +
+                    '<span class="lens-place-text">' + esc(item.places[i]) + '</span>' +
+                  '</div>';
+              }
+            }
+            if (placesHtml) {
+              placesHtml += '</div>';
             }
 
             itemsHtml +=
@@ -1427,6 +1770,7 @@
                   '<div class="card-title-wrap"><h3 class="card-title">' + esc(item.name) + '</h3></div>' +
                   '<span class="card-meta-badge">' + (isComplete ? '✓ 完了' : itemDone + '/' + item.count) + '</span>' +
                 '</div>' +
+                placesHtml +
                 renderNoteHtml(item) +
                 '<div class="lens-btn-row">' + btns + '</div>' +
               '</article>';
