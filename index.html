@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>エターニアチェックリスト</title>
+  <title>エターニア</title>
 
   <!-- iPhone ホーム画面追加（スタンドアロンWebアプリ表示）用メタタグ -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -37,6 +37,8 @@
       --accent-amber-bg: #FEF3C7;
       --accent-amber-border: #F59E0B;
       --accent-blue: #1D4ED8;
+      --accent-blue-bg: #EFF6FF;
+      --accent-blue-border: #BFDBFE;
       --accent-green: #047857;
       --accent-green-bg: #D1FAE5;
 
@@ -130,7 +132,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: 16.5px;
+      font-size: 17px;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text-main);
@@ -235,16 +237,16 @@
       margin: 0 auto;
       padding-top: 12px;
       padding-right: calc(12px + env(safe-area-inset-right));
-      padding-bottom: calc(56px + env(safe-area-inset-bottom));
+      padding-bottom: calc(64px + env(safe-area-inset-bottom));
       padding-left: calc(12px + env(safe-area-inset-left));
     }
 
-    /* イレーヌ報酬進捗チップ（レンズタブ上部） */
+    /* イレーヌ報酬プログレスバー＆チップ（レンズタブ上部） */
     .reward-strip {
       background-color: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 10px;
+      padding: 11px;
       margin-bottom: 12px;
       box-shadow: var(--shadow-sm);
     }
@@ -253,11 +255,28 @@
       font-size: 12px;
       font-weight: 800;
       color: var(--accent-amber);
-      margin: 0 0 8px;
+      margin: 0 0 7px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+    }
+
+    .reward-progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--bg-card-sub);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 9px;
+      border: 1px solid var(--border);
+    }
+
+    .reward-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #F59E0B, #10B981);
+      border-radius: 999px;
+      transition: width 0.25s ease;
     }
 
     .reward-chips {
@@ -268,7 +287,7 @@
 
     .reward-chip {
       font-size: 11.5px;
-      padding: 6px 8px;
+      padding: 5px 8px;
       border-radius: 8px;
       background-color: var(--bg-card-sub);
       border: 1px solid var(--border);
@@ -336,9 +355,10 @@
     }
 
     .section-title {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--text-main);
+      line-height: 1.35;
     }
 
     .section-count {
@@ -368,37 +388,6 @@
       display: none;
     }
 
-    /* 節目チェックポイント警告バナー */
-    .checkpoint-banner {
-      padding: 11px 12px;
-      border-radius: var(--radius-md);
-      font-size: 12.5px;
-      font-weight: 700;
-      line-height: 1.45;
-      margin: 4px 0 8px;
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .checkpoint-banner.warn {
-      background-color: var(--warn-bg);
-      border: 1.5px solid var(--warn-border);
-      color: var(--warn-text);
-    }
-
-    .checkpoint-banner.danger {
-      background-color: var(--danger-bg);
-      border: 1.5px solid var(--danger-border);
-      color: var(--danger-text);
-    }
-
-    .checkpoint-icon {
-      font-size: 16px;
-      line-height: 1.2;
-      flex-shrink: 0;
-    }
-
     /* 項目カード */
     .item-card {
       background-color: var(--bg-card);
@@ -412,7 +401,7 @@
     .item-card.completed {
       background-color: var(--bg-completed);
       border-color: var(--border-completed);
-      opacity: 0.82;
+      opacity: 0.85;
     }
 
     .card-top {
@@ -433,6 +422,7 @@
       font-weight: 800;
       color: var(--text-main);
       word-break: break-word;
+      line-height: 1.35;
     }
 
     .item-card.completed .card-title {
@@ -440,42 +430,90 @@
       color: var(--accent-green);
     }
 
-    .card-sub {
-      font-size: 12.5px;
-      color: var(--text-sub);
-      margin-top: 2px;
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
     }
 
-    .item-card.completed .card-sub {
-      text-decoration: line-through;
-      opacity: 0.85;
-    }
-
-    .card-meta-badge {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
+    .timing-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
       border-radius: 999px;
       background-color: var(--bg-card-sub);
+      border: 1px solid var(--border);
       color: var(--text-sub);
-      white-space: nowrap;
+      line-height: 1.45;
+    }
+
+    .alert-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      line-height: 1.45;
+    }
+
+    .alert-pill.danger {
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .alert-pill.warn {
+      background-color: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    /* レンズカード右側のコンパクトチェックボタン群 */
+    .lens-check-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
       flex-shrink: 0;
     }
 
-    .item-card.completed .card-meta-badge {
-      background-color: var(--btn-checked-bg);
-      color: #FFFFFF;
+    .lens-mini-btn {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 8px;
+      border-radius: 10px;
+      background-color: var(--btn-bg);
+      border: 1.5px solid var(--btn-border);
+      color: var(--btn-text);
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
-    /* レンズ隠し場所メモ（案A：地名下に控えめな小文字で常時表示） */
-    .lens-places {
-      margin-top: 6px;
+    .lens-mini-btn:active {
+      transform: scale(0.92);
+    }
+
+    .lens-mini-btn.checked {
+      background-color: var(--btn-checked-bg);
+      border-color: var(--btn-checked-border);
+      color: var(--btn-checked-text);
+    }
+
+    /* 案A：地名・イベント名下の控えめな小文字（11.5px）常時表示エリア */
+    .detail-list {
+      margin-top: 7px;
       display: flex;
       flex-direction: column;
       gap: 3px;
     }
 
-    .lens-place-row {
+    .detail-row {
       display: flex;
       align-items: flex-start;
       gap: 5px;
@@ -485,105 +523,58 @@
       word-break: break-word;
     }
 
-    .lens-place-num {
+    .detail-row-num {
       flex-shrink: 0;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text-sub);
       min-width: 14px;
     }
 
-    .lens-place-text {
+    .detail-row-text {
       flex: 1;
       min-width: 0;
     }
 
-    .lens-place-row.done {
+    .detail-row.done {
       text-decoration: line-through;
-      opacity: 0.65;
+      opacity: 0.55;
     }
 
-    /* 注釈・タグ */
-    .note-line {
-      margin-top: 7px;
-      font-size: 12px;
+    .detail-note {
+      margin-top: 6px;
+      font-size: 11.5px;
       line-height: 1.45;
-      padding: 6px 9px;
+      padding: 5px 8px;
       border-radius: 8px;
-    }
-
-    .note-memo {
-      background-color: var(--bg-card-sub);
       color: var(--text-sub);
+      background-color: var(--bg-card-sub);
+      word-break: break-word;
     }
 
-    .note-warn {
-      background-color: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      color: var(--warn-text);
-      font-weight: 600;
-    }
-
-    .note-danger {
+    .detail-note.danger {
       background-color: var(--danger-bg);
       border: 1px solid var(--danger-border);
       color: var(--danger-text);
       font-weight: 700;
     }
 
-    .tag-pill {
-      display: inline-block;
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 4px;
-      margin-right: 5px;
-      vertical-align: 1px;
+    .detail-note.warn {
+      background-color: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-weight: 600;
     }
 
-    .tag-danger {
-      background-color: #DC2626;
-      color: #FFFFFF;
+    .card-place-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 2px;
     }
 
-    .tag-warn {
-      background-color: #D97706;
-      color: #FFFFFF;
-    }
-
-    /* レンズ用 個別チェックボタン */
-    .lens-btn-row {
-      display: flex;
-      gap: 7px;
-      margin-top: 9px;
-      flex-wrap: wrap;
-    }
-
-    .check-btn {
-      flex: 1;
-      min-width: 78px;
-      min-height: 44px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background-color: var(--btn-bg);
-      border: 1.5px solid var(--btn-border);
-      color: var(--btn-text);
-      font-size: 13.5px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .check-btn:active {
-      transform: scale(0.95);
-    }
-
-    .check-btn.checked {
-      background-color: var(--btn-checked-bg);
-      border-color: var(--btn-checked-border);
-      color: var(--btn-checked-text);
+    .item-card.completed .card-place-sub {
+      text-decoration: line-through;
+      opacity: 0.75;
     }
 
     /* シェフ・サブイベント用 行タップカード */
@@ -595,13 +586,13 @@
     }
 
     .single-check-circle {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
       background-color: var(--btn-bg);
       border: 1.5px solid var(--btn-border);
       color: var(--btn-text);
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -709,18 +700,19 @@
       line-height: 1.5;
     }
 
-    .code-input {
+    .code-input, .code-textarea {
       width: 100%;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
-      padding: 11px 10px;
+      padding: 10px;
       border-radius: 10px;
       border: 1.5px solid var(--btn-border);
       background-color: var(--bg-card);
       color: var(--text-main);
       text-align: center;
       margin-bottom: 8px;
+      resize: none;
     }
 
     .modal-btn-row {
@@ -774,32 +766,21 @@
       display: block;
     }
 
-    .info-notice {
-      background-color: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      color: var(--warn-text);
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 12px;
-      line-height: 1.5;
-      margin-bottom: 10px;
-    }
-
     /* トースト通知（下部セーフエリア対応） */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(20px + env(safe-area-inset-bottom));
+      bottom: calc(18px + env(safe-area-inset-bottom));
       transform: translateX(-50%) translateY(16px);
-      background-color: #0F172A;
+      background-color: rgba(15, 23, 42, 0.92);
       color: #FFFFFF;
-      padding: 9px 18px;
+      padding: 8px 16px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.18s ease;
+      transition: opacity 0.16s ease, transform 0.16s ease;
       z-index: 300;
       white-space: nowrap;
       box-shadow: var(--shadow-md);
@@ -826,16 +807,16 @@
       <!-- 3タブ切替 -->
       <nav class="tab-bar" role="tablist">
         <button type="button" class="tab-btn active" data-tab="lens" role="tab" aria-selected="true">
-          <span class="tab-label">🔍 レンズ</span>
+          <span class="tab-label">🔮 レンズ</span>
           <span id="tabCountLens" class="tab-count">0/60</span>
         </button>
         <button type="button" class="tab-btn" data-tab="chef" role="tab" aria-selected="false">
-          <span class="tab-label">👨‍🍳 シェフ</span>
+          <span class="tab-label">🍳 シェフ</span>
           <span id="tabCountChef" class="tab-count">0/27</span>
         </button>
         <button type="button" class="tab-btn" data-tab="sub" role="tab" aria-selected="false">
           <span class="tab-label">📜 サブ・時限</span>
-          <span id="tabCountSub" class="tab-count">0/30</span>
+          <span id="tabCountSub" class="tab-count">0/34</span>
         </button>
       </nav>
 
@@ -859,28 +840,23 @@
   <div id="backupModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <h2 id="modalTitle" class="modal-title">💾 保存・復元＆バックアップ</h2>
+        <h2 id="modalTitle" class="modal-title">💾 保存・復元</h2>
         <button type="button" id="closeModalBtn" class="modal-close" aria-label="閉じる">✕</button>
       </div>
 
-      <div class="info-notice">
-        📱 <strong>ホーム画面アプリでの利用について：</strong><br>
-        GitHub Pages等のURLをSafariやChromeで開いて「ホーム画面に追加」すると、チェック内容は端末内へ自動保存されます。機種変更や万が一の備えとして、節目で下のセーブコードをメモに控えておくとさらに安心です。
-      </div>
-
       <div class="modal-box">
-        <h3 class="modal-box-title">現在のセーブコード（全117項目）</h3>
-        <p class="modal-desc">チェックのたびに自動保存されます。バックアップや端末移行には下のコードをコピーしてください。</p>
+        <h3 class="modal-box-title">現在のセーブコード</h3>
+        <p class="modal-desc">チェックのたびに端末内へ自動保存されます。バックアップや端末移行には下のコードをコピーして控えてください。</p>
         <input type="text" id="exportCode" class="code-input" readonly aria-label="現在のセーブコード">
         <button type="button" id="copyCodeBtn" class="modal-btn modal-btn-primary">📋 コードをコピー</button>
       </div>
 
       <div class="modal-box">
         <h3 class="modal-box-title">セーブコードから復元</h3>
-        <p class="modal-desc">控えておいた「TOE2-」から始まるコードを貼り付けて復元します。</p>
-        <input type="text" id="importCode" class="code-input" placeholder="TOE2-..." autocomplete="off" autocorrect="off" spellcheck="false">
+        <p class="modal-desc">控えておいた「TOE3-」から始まるコードを貼り付けて復元します。</p>
+        <textarea id="importCode" class="code-textarea" rows="2" placeholder="TOE3-..." autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
         <div class="modal-btn-row">
-          <button type="button" id="pasteCodeBtn" class="modal-btn modal-btn-sub">📥 貼り付け</button>
+          <button type="button" id="pasteCodeBtn" class="modal-btn modal-btn-sub">📋 貼り付け</button>
           <button type="button" id="restoreBtn" class="modal-btn modal-btn-primary">🔄 復元する</button>
         </div>
       </div>
@@ -908,11 +884,11 @@
       'use strict';
 
       /* ======================================================================
-         1. マスターデータ定義（レンズ60 + シェフ27 + サブ30 = 計117項目）
+         1. 定数・マスターデータ定義（レンズ60 + シェフ27 + サブ34 = 計121項目）
          ====================================================================== */
-      const STORAGE_KEY = 'toe_eternia_checklist_v3';
-      const COOKIE_KEY = 'toe_eternia_save_v3';
-      const IDB_NAME = 'toe_eternia_checklist_db';
+      const STORAGE_KEY = 'toe_checklist_v3';
+      const COOKIE_KEY = 'toe_checklist_v3';
+      const IDB_NAME = 'toe_checklist_v3_db';
       const IDB_STORE = 'saves';
       const B64_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
 
@@ -928,360 +904,419 @@
       // タブ1：レンズ（全60枚）
       const LENS_SECTIONS = [
         {
-          id: 'lens_inferia',
-          title: 'インフェリア編（27枚）',
-          afterBanner: {
-            level: 'warn',
-            icon: '⚡',
-            text: '霊峰ファロースを越えるとセレスティアへ！渡航前にインフェリアのレンズ・シェフ・時限サブイベントを確認'
-          },
+          id: 'lens_s1',
+          title: 'インフェリア編 前半（〜風晶霊の空洞）（19枚）',
           items: [
             {
               name: '最果ての村ラシュアン',
+              timing: '初訪問',
               count: 2,
               places: [
-                'リッドの家・地下室右奥の箱',
-                '村入口左・風車小屋の扉'
-              ]
-            },
-            {
-              name: 'ラシュアンの森',
-              count: 1,
-              memo: 'キール加入後の再訪時〜',
-              places: [
-                'クレーメルクラフト残骸の左側（キール加入後）'
+                'リッドの家の地下・右奥の箱',
+                '村の入口付近の風車小屋（板付けされた扉）'
               ]
             },
             {
               name: 'レグルス道場',
+              timing: '初訪問',
               count: 2,
               places: [
-                '4つ扉の左から3番目（上級者の部屋）右下のテーブル付近',
-                '左から4番目（晶霊術の部屋）左側のピンクの小箱'
+                '上級者の部屋（右から2番目）のテーブル',
+                '晶霊術の部屋（一番右）の左壁際の箱'
               ]
             },
             {
               name: '学問の街ミンツ',
-              count: 2,
-              memo: 'うち1枚はキール加入後',
+              timing: '初訪問',
+              count: 1,
               places: [
-                '運動場（グラウンド）階段上・左の木陰',
-                '大学2階・水晶霊研究室の機械（キール加入後）'
-              ]
+                '運動場・階段を上がって左（石畳の切れ目の木の影）'
+              ],
+              note: '大学2Fの1枚はまだ取れないため、岩山の観測所でキール加入後に再訪して回収'
             },
             {
               name: '岩山の観測所',
+              timing: 'キール加入後',
               count: 1,
               places: [
-                '階段下の机近く・宝箱左の木箱'
+                '階段を下りた先、ホーリィボトル宝箱横の木箱（※イベント後に再入場して回収）'
               ]
             },
             {
-              name: '望郷の洞窟',
+              name: '学問の街ミンツ',
+              timing: '再訪・キール加入後',
               count: 1,
               places: [
-                'エッグベア親子の先・突き当たりの薪（木材）の山'
+                'ミンツ大学2F奥・水晶霊研究室（黒板横の機械）'
+              ],
+              note: '岩山の観測所でキール加入後にミンツ大学へ戻ると回収可能'
+            },
+            {
+              name: '望郷の洞窟',
+              timing: '初訪問',
+              count: 1,
+              places: [
+                'モルル側（商人が倒れている所）から上へ進んだ突き当たりの薪の山'
               ]
             },
             {
               name: '木陰の村モルル',
+              timing: '初訪問',
               count: 1,
               places: [
-                'マゼットの家・1階居間の暖炉'
+                'マゼット博士の家の暖炉'
               ]
             },
             {
               name: '水晶霊の河',
+              timing: '初訪問',
               count: 1,
               places: [
-                '入口マップ中央・川に囲まれた木の木陰'
+                '入口マップ中央の川に囲まれた中州（右下の木の陰）'
               ]
             },
             {
               name: 'いざないの密林',
+              timing: '初訪問',
               count: 1,
               places: [
-                '5体の石像の広間・中央石像のさらに奥'
+                '5体の守護像がある部屋・石像の奥の木の根元'
               ]
             },
             {
               name: '王都インフェリア',
-              count: 3,
-              memo: 'うち1枚はじょうせんパス入手後',
+              timing: '初訪問',
+              count: 2,
               places: [
-                '王立劇場・受付右の観葉植物',
-                'インフェリア城・西塔客間（宿泊部屋）のタンス',
-                '王立天文台・観測室下側の本棚／書類（じょうせんパス入手後）'
+                '王立劇場・受付右側の観葉植物',
+                'インフェリア城西塔2F・客間（リッドが寝たベッド隣のタンス）'
               ]
             },
             {
-              name: 'インフェリア港',
+              name: '王都インフェリア',
+              timing: 'じょうせんパス後',
               count: 1,
               places: [
-                'バロール行き乗り場・左側のタル'
+                '王立天文台・観測室（手前の棚／書類付近）'
+              ],
+              note: '謁見後にロエンから「じょうせんパス」を受け取った後から回収可能'
+            },
+            {
+              name: 'インフェリア港',
+              timing: '初訪問',
+              count: 1,
+              places: [
+                'バロール行き船乗り場のタル（箱）'
               ]
             },
             {
               name: '定期連絡船',
+              timing: '乗船時',
               count: 1,
               places: [
-                '二等船室・商人がいる部屋奥の壺'
+                '船内・船旅商人のいる部屋のツボ'
               ]
             },
             {
               name: 'バロール港',
+              timing: '初訪問',
               count: 1,
               places: [
-                '左下・白いテントの影'
+                '階段を下りた先の白いテントの奥（影）'
               ]
             },
             {
               name: '商業の町バロール',
+              timing: '初訪問',
               count: 1,
               places: [
-                '貴金属店「アナガチ」店内の金の壺'
+                '貴金属店「アナガチ」入口近くの金のツボ'
               ]
             },
             {
               name: '風晶霊の空洞',
+              timing: '初訪問',
               count: 1,
               places: [
-                '落とし穴のあるフロア（中央宝箱マップ）右上のくぼみ'
+                '落とし穴・アサルトダガー宝箱があるフロアの右上突き当たり'
               ]
+            }
+          ]
+        },
+        {
+          id: 'lens_s2',
+          title: 'インフェリア編 後半（エアリアルボード入手後〜霊峰ファロース）（8枚）',
+          items: [
+            {
+              name: 'フィールド：インフェリア',
+              timing: 'ボード後',
+              count: 2,
+              places: [
+                '風晶霊の空洞の南西・岬の隠しポイント（GPS 14, 74）',
+                'シャンバール北西の小島（GPS 162, 45 ※号令「まえのてきをねらえ」と同所）'
+              ],
+              note: '残り1枚（GPS 160, 131）は終盤の飛行艇入手後'
+            },
+            {
+              name: 'ラシュアンの森',
+              timing: 'ボードで再訪',
+              count: 1,
+              places: [
+                'クレーメルクラフト墜落現場・機体左側の破片'
+              ],
+              note: 'キール加入が条件だが河下り後は戻れないため、エアリアルボード入手後（または終盤帰還後）に再訪して回収'
             },
             {
               name: '熱砂の町シャンバール',
+              timing: '初訪問',
               count: 2,
               places: [
-                '海岸側（バルーンマスター付近）の噴水',
-                'ビストロシャンバール2階・右側の客席'
+                'バルーンマスター後ろ・海岸の泉（噴水）の正面',
+                'ビストロシャンバール2F・右側の客席（椅子）'
               ]
             },
             {
               name: '火晶霊の谷',
+              timing: '初訪問',
               count: 1,
               places: [
-                'ソーサラーリングで開ける1番手前（下）の部屋・敵撃破後の宝箱'
-              ]
-            },
-            {
-              name: 'フィールド：インフェリア',
-              count: 2,
-              memo: '残り1枚は終盤・飛空艇後',
-              places: [
-                '風晶霊の空洞の南西 GPS(14,74)',
-                'シャンバール北西の島 GPS(162,45)'
+                'ソーサラーリングで開く扉のうち一番下の部屋で敵を倒すと出現する宝箱'
               ]
             },
             {
               name: 'ファロース教会',
+              timing: '初訪問',
               count: 1,
               places: [
-                '休憩部屋（寝室）の左奥タンス'
+                '休憩室の左奥のタンス'
               ]
             },
             {
               name: '霊峰ファロース',
+              timing: '初訪問',
+              alert: { level: 'warn', label: '⚠️ 注意' },
               count: 1,
-              level: 'warn',
-              note: 'クリアすると終盤までインフェリアに戻れないため渡航前に回収推奨',
               places: [
-                '山頂のロードポイント裏の岩陰'
-              ]
+                '山頂・ロードポイント奥の岩陰'
+              ],
+              note: 'セレスティアへ渡ると終盤まで戻れず再登山も手間なため初回で回収推奨'
             }
           ]
         },
         {
-          id: 'lens_celestia',
-          title: 'セレスティア編（26枚）',
+          id: 'lens_s3',
+          title: 'セレスティア編 前半（岬の砦〜氷晶霊の山）（7枚）',
           items: [
             {
               name: '岬の砦',
+              timing: '初訪問',
               count: 1,
               places: [
-                '屋外・休憩所へ降りる階段右上のくぼみ'
+                '屋外・右側から上へ回り込んだ石壁の突き当たり'
               ]
             },
             {
-              name: '晶霊の棲む町アイメン［初回］',
+              name: '晶霊の棲む町アイメン',
+              timing: '崩壊前',
+              alert: { level: 'danger', label: '⚠️ 時限' },
               count: 1,
-              level: 'danger',
-              note: '時限注意：氷晶霊の山クリア（アイメン崩壊）前に必ず回収',
               places: [
-                'メルディの家・1階居間のテーブル'
-              ]
+                'メルディの家1Fのテーブル'
+              ],
+              note: '氷晶霊の山クリアで町が崩壊するため、必ず崩壊前に回収すること'
             },
             {
               name: '地晶霊の廃坑',
+              timing: '初訪問',
               count: 1,
               places: [
-                '最奥・ノームの集落左下（家の裏・小道の奥）'
+                '最奥・ノームの集落の左下突き当たり'
               ]
             },
             {
               name: 'チャットの小屋',
+              timing: '初訪問',
               count: 2,
               places: [
-                '地下4階・左奥の部屋（キッチン内の木箱）',
-                '地下1階・右奥のタル部屋（右隅の芋箱）'
+                '地下4F・左奥のキッチン左端（調理器具）',
+                '地下1F・右奥の水槽（アヒル）がある部屋の右隅（野菜箱）'
               ]
             },
             {
-              name: 'バンエルティア号［船入手後］',
+              name: 'バンエルティア号',
+              timing: '船入手後・前半',
               count: 1,
               places: [
-                '機関室・エンジンの裏'
-              ]
+                '機関室・クレーメルエンジンの左側奥'
+              ],
+              note: '残り2枚は潜水艇化後（後半）に回収'
             },
             {
               name: '氷晶霊の山',
-              count: 1,
-              level: 'warn',
-              note: '節目：ここをクリアするとアイメンが崩壊！突入前にアイメンの取り逃し確認',
-              places: [
-                '山頂付近・雪崩が起きたあとに積もる雪の塊の中'
-              ]
-            },
-            {
-              name: '港町ペイルティ［雪解け後］',
-              count: 2,
-              memo: '氷晶霊の山クリア後',
-              places: [
-                '左側出口・青い屋根の屋台裏の茂み',
-                '港入口の階段横・カニの箱／山'
-              ]
-            },
-            {
-              name: '晶霊の棲む町アイメン［崩壊後］',
+              timing: '初訪問',
               count: 1,
               places: [
-                '武器屋「バプス：アイメン」のショーケース'
-              ]
-            },
-            {
-              name: '職人の町ティンシア',
-              count: 2,
-              places: [
-                '武器屋向かい・ノームの銅像正面',
-                'アジト司令官室（フォッグの部屋）奥の宝箱'
-              ]
-            },
-            {
-              name: '雷晶霊の遺跡',
-              count: 1,
-              places: [
-                '遺跡入口フロアの石板（2回調べる）'
-              ]
-            },
-            {
-              name: 'バリル城',
-              count: 2,
-              places: [
-                '港の桟橋上側にあるタル',
-                '右塔の隠し通路（制御室手前）の宝箱'
-              ]
-            },
-            {
-              name: 'セイファート神殿',
-              count: 1,
-              places: [
-                '入口右の丸いガラス（青いカプセル右下）'
-              ]
-            },
-            {
-              name: 'アイフリードの洞窟',
-              count: 2,
-              places: [
-                '入口右側に積まれた木箱',
-                'アイフリード像の部屋・壁のドクロ碇'
-              ]
-            },
-            {
-              name: 'バンエルティア号［潜水艇化後］',
-              count: 2,
-              places: [
-                '展望室のタル',
-                '潜水艇格納庫・水色の潜水艇の先端'
-              ]
-            },
-            {
-              name: '歓喜の町ジイニ',
-              count: 3,
-              level: 'danger',
-              note: '最重要時限：インフェリア闘技場「王国一決定戦」優勝前に3枚とも回収必須！優勝すると1枚消滅',
-              places: [
-                'カジノのスロット付近',
-                'オークション会場・右奥の机',
-                'ダンス会場・受付右奥のストーブ'
-              ]
-            },
-            {
-              name: 'フィールド：セレスティア',
-              count: 1,
-              places: [
-                'ペイルティ南東／ジイニ北 GPS(60,126)'
-              ]
-            },
-            {
-              name: 'アイフリードの台座',
-              count: 1,
-              places: [
-                '中央の機械（装置）'
-              ]
-            },
-            {
-              name: '闇の洞窟',
-              count: 1,
-              places: [
-                '最下層フロア左上・光る敵シンボル（死神）下の宝箱'
+                '崩れる雪道で落下した先・積もった雪の塊の中'
               ]
             }
           ]
         },
         {
-          id: 'lens_endgame',
-          title: '終盤・インフェリア帰還後＆飛空艇（7枚）',
+          id: 'lens_s4',
+          title: 'セレスティア編 後半（氷解後〜潜水艇化・闇の洞窟）（19枚）',
+          items: [
+            {
+              name: '港町ペイルティ',
+              timing: '雪解け後',
+              count: 2,
+              places: [
+                '登山道具屋マップ・青いテント裏の木の根元（階段下と店の間から左へ）',
+                '港・カニが動いている箱'
+              ],
+              note: '氷晶霊の山（セルシウス撃破）後の雪解けから回収可能'
+            },
+            {
+              name: 'フィールド：セレスティア',
+              timing: '氷解後〜',
+              count: 1,
+              places: [
+                'ペイルティ南東（ジイニ北）の隠しポイント（GPS 60, 126）'
+              ]
+            },
+            {
+              name: '晶霊の棲む町アイメン',
+              timing: '崩壊後',
+              count: 1,
+              places: [
+                '武器工房・壊れたガラスケースの中'
+              ]
+            },
+            {
+              name: '職人の町ティンシア',
+              timing: '初訪問',
+              count: 2,
+              places: [
+                '武器屋向かいのノーム像（動物の像）',
+                'フォッグの部屋の奥（宝箱）'
+              ]
+            },
+            {
+              name: '雷晶霊の遺跡',
+              timing: '初訪問',
+              count: 1,
+              places: [
+                '遺跡内部・「3つの星つかまば〜」の石板'
+              ]
+            },
+            {
+              name: 'バリル城',
+              timing: '初訪問',
+              count: 2,
+              places: [
+                '桟橋（港）左上のタル',
+                '右の塔・制御室手前の隠し通路の宝箱'
+              ]
+            },
+            {
+              name: 'セイファート神殿',
+              timing: '初訪問',
+              count: 1,
+              places: [
+                '青いカプセルの右下'
+              ]
+            },
+            {
+              name: 'アイフリードの洞窟',
+              timing: '初訪問',
+              count: 2,
+              places: [
+                '入ってすぐの木箱',
+                '出口のアイフリード像向かい側にあるイカリ'
+              ]
+            },
+            {
+              name: 'バンエルティア号',
+              timing: '潜水艇化後・後半',
+              count: 2,
+              places: [
+                '展望室のタル',
+                '潜水艇格納庫・水色の潜水艇の正面'
+              ]
+            },
+            {
+              name: '歓喜の町ジイニ',
+              timing: '潜水艇化後',
+              alert: { level: 'danger', label: '⚠️ 最重要時限' },
+              count: 3,
+              places: [
+                'ダンス会場・入口右奥のストーブ',
+                'カジノ・入口右（右下）のスロット前',
+                'オークション会場・右奥の机'
+              ],
+              note: '最重要！インフェリア闘技場「王国一決定戦」で先に優勝すると③が消滅し60枚コンプ不可。必ずジイニの3枚回収後に闘技場へ！'
+            },
+            {
+              name: 'アイフリードの台座',
+              timing: '潜水艇化後',
+              count: 1,
+              places: [
+                '中央の機械'
+              ]
+            },
+            {
+              name: '闇の洞窟',
+              timing: '潜水艇化後',
+              count: 1,
+              places: [
+                '最奥・シャドウ戦の中央部屋から左上へ進んだ敵の先の宝箱'
+              ]
+            }
+          ]
+        },
+        {
+          id: 'lens_s5',
+          title: '終盤（インフェリア帰還後＆飛行艇入手後）（7枚）',
           items: [
             {
               name: 'インシー・アジト3',
+              timing: '要潜水艇',
               count: 1,
-              memo: 'インフェリア海底',
               places: [
-                'インフェリア海底 GPS(142,1) 宝箱の部屋左下のイソギンチャク'
+                'インフェリア海底（GPS 141, 1 付近）・奥マップ左下のイソギンチャク'
               ]
             },
             {
               name: 'アイフリードの墓',
+              timing: 'インフェリア帰還後',
               count: 1,
-              memo: 'インフェリア',
               places: [
-                'お化け屋敷風（和風）マップの賽銭箱'
+                '和風（お化け屋敷風）マップ・鳥居のある場所の賽銭箱'
               ]
             },
             {
               name: '晶霊温泉',
+              timing: '要飛行艇',
               count: 2,
-              memo: 'インフェリア・要飛空艇',
               places: [
-                '屋外のドラム缶風呂',
-                '男性更衣室の鏡（洗面所）'
+                '屋外左下のドラム缶風呂',
+                '男性更衣室の鏡（デッキブラシ横）'
               ]
             },
             {
               name: 'フィールド：インフェリア',
+              timing: '要飛行艇',
               count: 1,
-              memo: '要飛空艇',
               places: [
-                'いざないの密林の北 GPS(160,131)'
+                'いざないの密林北東・山に囲まれた孤島（GPS 160, 131）'
               ]
             },
             {
               name: 'ねこにんの里',
+              timing: '要飛行艇',
               count: 2,
-              memo: 'セレスティア・要飛空艇',
               places: [
-                '青い家（入口近くの民家）1階の壺',
-                'ピンクの家（倉庫）の野菜の箱／袋'
+                '入口すぐの青い家1F・3つ並んだ壺',
+                'ピンクの家・奥の台所左（野菜が入った袋）'
               ]
             }
           ]
@@ -1291,119 +1326,121 @@
       // タブ2：ワンダーシェフ（全27種）
       const CHEF_SECTIONS = [
         {
-          id: 'chef_inferia',
-          title: 'インフェリア（14種）',
-          beforeBanner: {
-            level: 'warn',
-            icon: '⚡',
-            text: '霊峰ファロースクリア後は終盤までインフェリアに戻れないため、渡航前の回収がおすすめです。'
-          },
+          id: 'chef_s1',
+          title: 'インフェリア編（14種）',
           items: [
-            { place: '最果ての村ラシュアン（キールの家）', dish: 'サンドイッチ' },
-            { place: '最果ての村ラシュアン（道具屋／旅人の店）', dish: 'オムライス' },
-            { place: 'レグルス道場（宿屋2階）', dish: 'にくなべ' },
-            { place: '学問の街ミンツ（学生食堂）', dish: 'ハンバーガー' },
-            { place: '木陰の村モルル（マゼットの家2階）', dish: 'フルーツジュース' },
-            { place: '木陰の村モルル（食材屋）', dish: 'やさいサラダ' },
-            { place: '王都インフェリア（ホテルインフェリア2階）', dish: 'クリームシチュー' },
-            { place: '王都インフェリア（王立劇場）', dish: 'ふわふわケーキ' },
-            { place: 'インフェリア港（食材屋「大公望」）', dish: 'さかななべ' },
-            { place: 'バロール港（港）', dish: 'いかリング' },
-            { place: '商業の町バロール（酒場2階）', dish: 'ステーキ' },
-            { place: '商業の町バロール（宿屋）', dish: 'グラタン' },
-            { place: '熱砂の町シャンバール（ビストロシャンバール）', dish: 'ペスカトーレ' },
-            { place: '熱砂の町シャンバール（宿屋）', dish: 'カルボナーラ' }
+            { dish: 'サンドイッチ', place: '最果ての村ラシュアン', timing: '初訪問', detail: '民家の豚の貯金箱' },
+            { dish: 'オムライス', place: '最果ての村ラシュアン', timing: '初訪問', detail: '旅人の店の鎧（※料理対決1回戦の必須レシピ）' },
+            { dish: 'にくなべ', place: 'レグルス道場', timing: '初訪問', detail: '宿屋2Fのヤカン' },
+            { dish: 'ハンバーガー', place: '学問の街ミンツ', timing: '初訪問', detail: '食堂のピンクの花' },
+            { dish: 'やさいサラダ', place: '木陰の村モルル', timing: '初訪問', detail: '食材屋奥のカボチャ' },
+            { dish: 'フルーツジュース', place: '木陰の村モルル', timing: '初訪問', detail: 'マゼット博士の家2Fの宝箱' },
+            { dish: 'ふわふわケーキ', place: '王都インフェリア', timing: '初訪問', detail: '王立劇場入口の観葉植物' },
+            { dish: 'クリームシチュー', place: '王都インフェリア', timing: '初訪問', detail: 'ホテルインフェリア2F廊下の水さし（ヤカン）' },
+            { dish: 'さかななべ', place: 'インフェリア港', timing: '初訪問', detail: '船具屋/食材屋「太公望」のイカリ' },
+            { dish: 'いかリング', place: 'バロール港', timing: '初訪問', detail: '白いテント手前の木箱' },
+            { dish: 'ステーキ', place: '商業の町バロール', timing: '初訪問', detail: '酒場2Fの酔っ払い' },
+            { dish: 'グラタン', place: '商業の町バロール', timing: '初訪問', detail: '宿屋客室のクローゼット（※料理対決2回戦の必須レシピ）' },
+            { dish: 'ペスカトーレ', place: '熱砂の町シャンバール', timing: '初訪問', detail: 'ビストロシャンバール内のワインボトル（※料理対決3回戦の必須レシピ）' },
+            { dish: 'カルボナーラ', place: '熱砂の町シャンバール', timing: '初訪問', detail: '宿屋客室のベッド' }
           ]
         },
         {
-          id: 'chef_celestia',
-          title: 'セレスティア（13種）',
-          beforeBanner: {
-            level: 'danger',
-            icon: '🔴',
-            text: 'アイメンの2種（ザラメライス・あまにんどうふ）は氷晶霊の山クリア（アイメン崩壊）前に必ず回収！'
-          },
+          id: 'chef_s2',
+          title: 'セレスティア編 前半（〜氷晶霊の山前）（7種）',
           items: [
-            { place: '晶霊の棲む町アイメン（メルディの家）', dish: 'ザラメライス', level: 'danger', note: '時限注意：氷晶霊の山クリア（アイメン崩壊）前に回収必須' },
-            { place: '晶霊の棲む町アイメン（図書館）', dish: 'あまにんどうふ', level: 'danger', note: '時限注意：氷晶霊の山クリア（アイメン崩壊）前に回収必須' },
-            { place: 'チャットの小屋（応接間）', dish: 'ミツラーメン' },
-            { place: '港町ペイルティ（食材屋）', dish: 'エビチリリ' },
-            { place: '港町ペイルティ（宿屋2階）', dish: 'しぶずし' },
-            { place: '港町ペイルティ（池の前）', dish: 'ひやピリちゅうか', memo: '氷晶霊の山クリア（雪解け後）に出現' },
-            { place: '職人の町ティンシア（船具屋）', dish: 'おこげサンド' },
-            { place: '職人の町ティンシア（ホテルティンシア）', dish: 'スイートパフェ' },
-            { place: '廃墟の村ルイシカ（廃墟内）', dish: 'ホットボルシチ' },
-            { place: '廃墟の村ルイシカ（バリル邸2階）', dish: 'にがりマーボー' },
-            { place: '歓喜の町ジイニ（カジノ）', dish: 'からおでん' },
-            { place: '歓喜の町ジイニ（オークション会場）', dish: 'ぴりじゃが' },
-            { place: '歓喜の町ジイニ（本屋）', dish: 'しゃくねつカレー' }
+            { dish: 'ザラメライス', place: '晶霊の棲む町アイメン', timing: 'メルディ案内後', alert: { level: 'danger', label: '⚠️ 時限注意' }, detail: 'メルディの家1F手前のテレビ（置物）※メルディの町案内後から出現・崩壊前に回収推奨' },
+            { dish: 'あまにんどうふ', place: '晶霊の棲む町アイメン', timing: 'メルディ案内後', alert: { level: 'danger', label: '⚠️ 時限注意' }, detail: '図書館の落ちている本 ※メルディの町案内後から出現・崩壊前に回収推奨' },
+            { dish: 'ホットボルシチ', place: '廃墟の町ルイシカ', timing: 'ガレノス会話後', detail: '屋外の瓦礫にある木箱 ※ガレノスと会話後に出現' },
+            { dish: 'にがりマーボー', place: '廃墟の町ルイシカ', timing: 'ガレノス会話後', detail: 'バリルの家2F寝室のゴミ箱 ※ガレノスと会話後に出現' },
+            { dish: 'ミツラーメン', place: 'チャットの小屋', timing: '初訪問', detail: '応接間（エレベーター部屋）の掛け時計' },
+            { dish: 'しぶずし', place: '港町ペイルティ', timing: '氷解前', detail: '宿屋2Fの雪だるま' },
+            { dish: 'エビチリリ', place: '港町ペイルティ', timing: '氷解前', detail: '魚屋（食材屋）手前のストーブ（機械）※残り1種は氷解後' }
+          ]
+        },
+        {
+          id: 'chef_s3',
+          title: 'セレスティア編 後半（氷解後〜ジイニ）（6種）',
+          items: [
+            { dish: 'ひやピリちゅうか', place: '港町ペイルティ', timing: '雪解け後', detail: '町の西の端にある地蔵 ※氷晶霊の山クリア後（雪解け後）に出現' },
+            { dish: 'スイートパフェ', place: '職人の町ティンシア', timing: '初訪問', detail: 'ホテルティンシアの鳥の置物' },
+            { dish: 'おこげサンド', place: '職人の町ティンシア', timing: '初訪問', detail: '船具屋入口のミアキスの置物' },
+            { dish: 'しゃくねつカレー', place: '歓喜の町ジイニ', timing: '潜水艇化後', detail: '本屋のカエル' },
+            { dish: 'からおでん', place: '歓喜の町ジイニ', timing: '潜水艇化後', detail: 'カジノ左上奥の動いているスロット' },
+            { dish: 'ぴりじゃが', place: '歓喜の町ジイニ', timing: '潜水艇化後', detail: 'オークション会場左上の舞台（壁）' }
           ]
         }
       ];
 
-      // タブ3：サブイベント＆時限要素（全30件）
+      // タブ3：サブイベント・時限要素（全34件）
       const SUB_SECTIONS = [
         {
-          id: 'sub_inferia',
-          title: 'インフェリア編（霊峰ファロースクリア前まで：9件）',
-          beforeBanner: {
-            level: 'danger',
-            icon: '🔴',
-            text: '霊峰ファロースをクリアしてセレスティアへ渡ると、以下の時限イベント・称号は消滅します！'
-          },
+          id: 'sub_s1',
+          title: 'インフェリア編 前半（ラシュアン〜バロール・風晶霊の空洞）（13件）',
           items: [
-            { name: 'カトリーヌとピエール（ミンツ〜各地）', level: 'danger', note: '時限：霊峰ファロースクリア前まで｜報酬：称号「あいのネゴシエイター」等' },
-            { name: 'クレーメルボール［前半］（学問の街ミンツ）', level: 'danger', note: '時限：霊峰ファロースクリア前まで｜リッドの称号「ころがしめいじん」は渡航前限定' },
-            { name: 'グリップソード探し（王都インフェリア）', level: 'warn', note: '渡航前推奨｜報酬：スマッシュマント' },
-            { name: 'ウルタス・ブイ物語（王都インフェリア・王立劇場）', level: 'warn', note: '渡航前推奨｜報酬：ウルタスだいほん' },
-            { name: 'ホテルインフェリア宿泊イベント（王都インフェリア）', level: 'warn', note: '渡航前推奨｜宿泊時の会話イベント' },
-            { name: '泥棒少年ベッポの捕獲［前半］（商業の町バロール）', level: 'danger', note: '時限：レイス加入後〜霊峰ファロースクリア前まで｜捕獲後に宿屋前でルーンボトル受取必須（未達成だと終盤の後日談も消滅）' },
-            { name: '算術勝負・石取りゲーム［前半］（商業の町バロール）', level: 'danger', note: '時限：霊峰ファロースクリア前まで｜リッドの称号「さんじゅつせいねん」は渡航前限定' },
-            { name: '料理対決（熱砂の町シャンバール）', memo: '時期：ビストロシャンバール｜報酬：称号「みつぼしコック」等（オムライス→グラタン→ペスカトーレが必要）' },
-            { name: 'インフェリア各地ミニゲーム（ラシュアン河下り／シャンバルーン／テイルズクイズ）', memo: '随時｜称号・報酬回収' }
+            { name: 'コレクター図鑑入手＆武器交換の注意', place: '最果ての村ラシュアン', timing: '初訪問', alert: { level: 'warn', label: '⚠️ 注意' }, detail: '村長の家2Fで「コレクター図鑑」入手。村人の武器交換品は売却・廃棄すると二度と再交換不可。' },
+            { name: 'マニュアルの書入手', place: 'レグルス道場', timing: '初訪問', detail: '右から2番目の部屋でモンクに「マニュアル操作で激しく戦いたい」を選ぶ。' },
+            { name: 'ラシュアン河下り', place: 'ラシュアン河の桟橋', timing: 'ミンツ到着後〜', detail: '桟橋から再挑戦可能。報酬：リッド称号「かじとりめいじん」・アップルグミ。' },
+            { name: 'ピエールとカトリーヌ［前半・開始］', place: '学問の街ミンツ', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '校庭（運動場前）で会話を見て開始。霊峰ファロースクリア前までに各地5箇所でカトリーヌに遭遇する必要あり（完結は終盤後半）。' },
+            { name: 'クレーメルボール', place: '学問の街ミンツ', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '大学付近。報酬：リッド称号「ころがしめいじん」「プロボウラー」、かこもん。霊峰ファロースクリア前までに完了推奨。' },
+            { name: 'テイルズクイズ［前半・初級］', place: 'ミンツ大学3F・4F', timing: '前半', detail: '前半で挑戦できるのは「初級」まで（称号「テイルズせんせい」等）。中級・上級は終盤インフェリア帰還後に解禁。' },
+            { name: 'モンスター図鑑＆カトリーヌ遭遇①', place: '木陰の村モルル', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '奥地クリア後に再度マゼット博士と会話で「モンスター図鑑」入手。食材屋「フィッシュマンズ」でカトリーヌ①（霊峰ファロース前まで）。' },
+            { name: 'ジャングラー5体（図鑑登録）', place: 'いざないの密林', timing: '初訪問', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '宝箱を守る5体のジャングラーはここ限定。図鑑コンプを狙う場合は必ずスペクタクルズ使用。' },
+            { name: 'エタポケ1＆ホテル宿泊［前半］', place: '王都インフェリア', timing: '前半', detail: '城下町でエタポケ1関連（称号「アルベインのけんし」等）。ホテル2F左右の部屋に宿泊イベント（※高額の宿代を見ると世界中の宿代が上がるため注意）。' },
+            { name: '闘技場［前半・受注＆様子見］', place: '王都インフェリア', timing: '前半', detail: '初訪問時は入口前イベント確認のみでOK（本格攻略は中盤〜終盤後半）。※重要：「王国一決定戦」は必ずジイニのレンズ回収後に優勝すること。' },
+            { name: 'カトリーヌ遭遇②＆客室イベント', place: '定期連絡船', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '船内食堂でカトリーヌ②（霊峰ファロース前まで）。行きと帰りで別等級の客室を選ぶと別イベント発生。' },
+            { name: '盗賊少年ベッポ', place: '商業の町バロール', timing: 'レイス加入後〜', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '霊峰ファロースクリアで消滅。報酬：ルーンボトル・ドエニスのポプリ。' },
+            { name: '算術勝負＆カトリーヌ遭遇③', place: '商業の町バロール', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '武器屋隣の商人と石取り勝負（初勝利で称号「さんじゅつせいねん」※霊峰ファロース前まで）。本屋「イササカ」でカトリーヌ③。' }
           ]
         },
         {
-          id: 'sub_celestia',
-          title: 'セレスティア編（渡航後〜インフェリア帰還前：10件）',
-          beforeBanner: {
-            level: 'danger',
-            icon: '🔴',
-            text: '氷晶霊の山をクリアするとアイメンが崩壊！突入前にアイメン関連の3項目を必ず完了させてください'
-          },
+          id: 'sub_s2',
+          title: 'インフェリア編 後半（エアリアルボード後〜霊峰ファロース前）（4件）',
           items: [
-            { name: 'ボンズとキールの会話（晶霊の棲む町アイメン）', level: 'danger', note: '時限：アイメン図書館の徹夜イベント後〜アイメンを出る／崩壊前まで｜キールを先頭にしてボンズに話しかける限定イベント' },
-            { name: 'エタポケ2「ダンシング・メルディ」報告（晶霊の棲む町アイメン）', level: 'danger', note: '時限：氷晶霊の山クリア（アイメン崩壊）前まで｜1000点以上でアップロードしボンズに報告するとメルディ称号「フライングダンサー」入手（崩壊後はテクニカルリングのみ）' },
-            { name: 'アイメンのショップ限定品購入（晶霊の棲む町アイメン）', level: 'warn', note: '注意：氷晶霊の山クリア（アイメン崩壊）前まで｜崩壊後はショップ利用不可になるため図鑑コンプ狙いなら事前購入' },
-            { name: 'ホテルティンシア宿泊イベント（職人の町ティンシア）', memo: '時期：ティンシア到着後｜宿泊時の会話イベント' },
-            { name: 'フォッグの武器開発（職人の町ティンシア）', memo: '時期：フォッグ加入後〜｜パーツを集めてフォッグ専用武器5種を開発' },
-            { name: '放浪の画家リシテア・幸運のミアキス（ティンシア〜各地）', memo: '時期：フォッグ加入後〜｜報酬：フォッグの術技5種・キャンセラー' },
-            { name: 'チャットの技修得・アイフリードの挑戦状（チャットの小屋〜各地）', memo: '時期：チャット加入後〜｜報酬：チャットの術技4種' },
-            { name: 'バンエルティア号 オプション船室（バンエルティア号）', memo: '時期：船入手後〜｜船室増設イベント' },
-            { name: 'きっぷきりばさみ（ルイシカ駅〜アイメン）', memo: '時期：バリル城突入後〜｜ルイシカ駅の車掌から受注。報酬：セフィラ' },
-            { name: '闘技場「王国一決定戦」前のジイニ確認（歓喜の町ジイニ）', level: 'danger', note: '最重要時限：インフェリア闘技場「王国一決定戦」優勝前｜優勝するとジイニのレンズ1枚が消滅するため、先にジイニのレンズ3枚回収を確認！' }
+            { name: '料理対決［前半・1〜2回戦］', place: '熱砂の町シャンバール', timing: '前半', detail: 'ビストロシャンバール。第1戦オムライス（たまねぎ→ライス→レモン→たまご）／第2戦グラタン（キルマフルーツ→パスタ→たまご→チーズ）。要：ファラ熟練度★5。第3戦は終盤後半へ。' },
+            { name: 'シャンバルーン＆カトリーヌ遭遇④', place: '熱砂の町シャンバール', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: 'ミニゲーム「シャンバルーン」（称号「キングあんどバルーン」等）。防具屋「シースルー」でカトリーヌ④（霊峰ファロース前まで）。' },
+            { name: 'カトリーヌ遭遇⑤［前半完］', place: 'レグルス道場', timing: '火晶霊の谷進入後〜', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '火晶霊の谷へ一度入った後、エアリアルボードでレグルス道場へ戻ると発生（モンク戦は勝敗不問）。5回すべてを霊峰ファロースクリア前に完了！' },
+            { name: 'クレーメルチェック＆渡航前最終確認', place: 'ファロース教会', timing: '霊峰ファロース前', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '霊峰ファロースを越えると終盤までインフェリアに戻れない。ベッポ・カトリーヌ5回・算術勝負・クレーメルボールの最終確認を！' }
           ]
         },
         {
-          id: 'sub_endgame',
-          title: '終盤・インフェリア帰還後〜クリア前（11件）',
+          id: 'sub_s3',
+          title: 'セレスティア編 前半（岬の砦〜氷晶霊の山クリア前）（3件）',
           items: [
-            { name: '泥棒少年ベッポ［後日談］（商業の町バロール・道具屋）', level: 'warn', note: '条件：前半クリア済＆インフェリア帰還後｜道具屋のベッポに2回話しかけると「ドエニスのポプリ」入手' },
-            { name: 'クレーメルボール［後半］＆算術勝負［後半］（ミンツ／バロール）', memo: '時期：インフェリア帰還後｜報酬・称号が変化（プロボウラー、ミラクルチャーム等）' },
-            { name: '漆黒の翼（歓喜の町ジイニ〜各地）', memo: '時期：終盤｜漆黒の翼イベント。報酬：ウルタスだいほん等' },
-            { name: 'ピコハンリベンジ（チャットの小屋）', memo: '時期：終盤｜報酬：装飾品「ピコハンリベンジ」' },
-            { name: 'リバヴィウス鉱の武器・ラストフェンサー（アイメン［崩壊後］）', memo: '時期：終盤｜リッドの強力武器「ラストフェンサー」入手' },
-            { name: '飛空艇入手・光の玉＆闇の玉（アイフリードの墓・シゼル城）', memo: '時期：終盤｜バンエルティア号の飛空艇解放' },
-            { name: 'ラシュアン村長の腰痛（最果ての村ラシュアン）', memo: '時期：終盤｜報酬：ウィンドベル' },
-            { name: '晶霊温泉イベント（晶霊温泉・要飛空艇）', memo: '時期：飛空艇入手後｜温泉イベント（レンズ2枚も回収）' },
-            { name: 'セレスティア七大秘宝（各地）', memo: '時期：終盤〜飛空艇後｜コルレーンのつぼ／アジトに刺さった剣(S・D)／ブッシュベイビー／デッキブラシ／ねこにんの里／レジュームリング等' },
-            { name: 'エクストラダンジョン制覇（各地）', memo: '時期：終盤〜クリア後｜闇の洞窟／沈没船／ファロース教会地下／きらめきの塔／ネレイドの迷宮' },
-            { name: '［参考］称号「さいそくのおとこ」（シゼル城到達時）', level: 'warn', note: '時限条件：プレイ時間20時間以内にシゼル城到達｜じっくり探索する周回では無理に狙わなくてOK（2周目向け）' }
+            { name: 'ボンズとキールの会話＆エタポケ2', place: '晶霊の棲む町アイメン', timing: '崩壊前', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '「ボンズとキールの会話」はアイメンを出るまで限定。ショップ品購入・エタポケ2関連（称号「フライングダンサー」等）も氷晶霊の山クリア前に確認。' },
+            { name: '晶霊鉄道その1・その2', place: 'アイメン駅・ルイシカ駅', timing: '進行時〜', detail: 'アイメン駅で手紙配達（メルディ称号「ぽっぽや」）、ルイシカ駅でトロッコ（リッド称号「トロッコボンバー」）。' },
+            { name: 'ウィス入手', place: '地晶霊の廃坑', timing: '初訪問〜', detail: 'カードゲーム「ウィス」の入手。' }
+          ]
+        },
+        {
+          id: 'sub_s4',
+          title: 'セレスティア編 後半（氷解後〜潜水艇化・闇の洞窟）（5件）',
+          items: [
+            { name: '放浪の画家リシテア＆アラウンド・ザ・セレスティア', place: '港町ペイルティ', timing: '雪解け後〜', detail: 'ペイルティ港ほかでリシテア（報酬：キャンセラー）。アイメン崩壊後は船レース「アラウンド・ザ・セレスティア」（チャット称号「いっとうこうかいし」）。' },
+            { name: '早食い勝負・ホテル宿泊・エタポケ3', place: '職人の町ティンシア', timing: '初訪問〜', detail: '早食い勝負（称号「はやぐいおう」）、ホテルティンシア宿泊イベント、ルイシカ駅等からエタポケ3（キール称号「ドクターミンツ」）。' },
+            { name: 'フォッグの武器開発', place: '職人の町ティンシア', timing: '中盤再訪〜', detail: '開発資金を援助してフォッグの武器（プラズマカノン〜メガグランチャー）を段階的に開発。' },
+            { name: 'セレシーマップ＆ジイニ各種遊び', place: '歓喜の町ジイニ', timing: '潜水艇化後〜', alert: { level: 'warn', label: '⚠️ 順序注意' }, detail: '本屋で「セレシーマップ」購入。ダンスオーディション、ウィス、オークション各種。※ジイニのレンズ3枚回収後に闘技場「王国一決定戦」へ！' },
+            { name: '隠し大晶霊「シャドウ」契約', place: '闇の洞窟', timing: '潜水艇化後〜', detail: '最奥でシャドウと契約可能。' }
+          ]
+        },
+        {
+          id: 'sub_s5',
+          title: '終盤（遠征の橋でインフェリア帰還後〜飛行艇・クリア前）（9件）',
+          items: [
+            { name: 'オプション船室＆海戦＆ピコハンリベンジ', place: 'バンエルティア号等', timing: '後半・帰還後', detail: 'インフェリア港・ティンシアで船室改造（遊戯室で海戦シミュレーション：称号「カイザー」）。チャットの小屋等でピコハンリベンジ習得。' },
+            { name: '沈没船（インシーマップ）＆隠し大晶霊マクスウェル', place: 'インフェリア海底・ファロース教会地下', timing: '後半・帰還後', detail: 'バロール北西海底（GPS 34, 4）の沈没船で「インシーマップ」（ボス戦はチャットで盗み推奨）。ファロース教会地下でマクスウェル契約。' },
+            { name: 'ピエールとカトリーヌ［後半・完結］＆ホテル宿泊［後半］', place: '王都インフェリア', timing: '後半・帰還後', detail: '前半で5回遭遇していれば王立天文台でグッドエンド（ファラ称号「あいのネゴシエイター」）。ホテル3F・4Fの追加宿泊イベントも解禁。' },
+            { name: 'テイルズクイズ［後半・中級＆上級］', place: 'ミンツ大学3F・4F', timing: '後半・帰還後', detail: '帰還後に中級・上級が解禁（称号「テイルズはかせ」「テイルズおたく」、コンボコマンド等）。' },
+            { name: '料理対決［後半・第3戦決勝］', place: '熱砂の町シャンバール', timing: '後半・帰還後', detail: '1Fで第3戦エントリー後、セレスティア「氷晶霊の山」頂上で「ふゆトマト」を拾って挑戦。ペスカトーレ（えび→ふゆトマト→パスタ→いか／要：ファラ★5／称号「あじむしゃ」）。' },
+            { name: '漆黒の翼＆王立劇場「ウルタス・ブイ」', place: 'ジイニ→インフェリア3箇所→王立劇場', timing: '後半・帰還後', detail: 'ジイニ宿屋から始まる漆黒の翼を完了し、王立劇場全8幕（累計626,260ガルド）を観劇後に舞台上を調べると「ウルタスだいほん」入手。' },
+            { name: '闘技場［後半・王国一〜歴代一制覇］', place: '王都インフェリア闘技場', timing: '後半・帰還後', alert: { level: 'danger', label: '⚠️ 超重要順序' }, detail: '必ずジイニのレンズ3枚回収後に「王国一決定戦」へ優勝すること！完全制覇で「エターナルソード」＆称号「しんのしゅやく」。' },
+            { name: '飛行艇入手・きらめきの塔・ラストフェンサー', place: 'アイフリードの墓・シゼル城・バリル城等', timing: '後半・終盤', detail: 'ひかりのたま＆やみのたまで飛行艇化。きらめきの塔でワルキューレ戦。レグルスの丘クリア後にバリル城〜アイメンで「ラストフェンサー」生成。' },
+            { name: 'セレスティア7大秘宝・ゼクンドゥス・号令全6種', place: '世界各地・シゼル城', timing: '後半・終盤', detail: '7大秘宝コンプ（称号「エクスプローラー」）、フィールドの号令全6種回収、シゼル城で隠し大晶霊「ゼクンドゥス」契約。クリア後は「ネレイドの迷宮」。' }
           ]
         }
       ];
 
-      // 全117ビットのインデックス割り当て（0〜59:レンズ, 60〜86:シェフ, 87〜116:サブ）
+      // 全121ビットのインデックス割り当て（0〜59:レンズ, 60〜86:シェフ, 87〜120:サブ）
       let cursor = 0;
       LENS_SECTIONS.forEach(function (sec) {
         sec.items.forEach(function (item) {
@@ -1425,8 +1462,9 @@
           item.bit = cursor++;
         });
       });
-      const SUB_TOTAL = cursor - LENS_TOTAL - CHEF_TOTAL; // 30
-      const GRAND_TOTAL = cursor; // 117
+      const SUB_TOTAL = cursor - LENS_TOTAL - CHEF_TOTAL; // 34
+      const GRAND_TOTAL = cursor; // 121
+      const CODE_BODY_LEN = Math.ceil(GRAND_TOTAL / 6); // 21文字
 
       /* ======================================================================
          2. 状態管理 & 三重自動保存（localStorage + IndexedDB + Cookie）
@@ -1437,10 +1475,10 @@
       let collapsed = {};
       let toastTimer = null;
 
-      // 117ビットを20文字のBase64URL風文字列（TOE2-XXXXXXXXXXXXXXXXXXXX）へエンコード
+      // 121ビットを21文字のBase64URL風文字列（TOE3-XXXXXXXXXXXXXXXXXXXXX）へエンコード
       function encodeBits(bitArr) {
         let out = '';
-        for (let i = 0; i < 120; i += 6) {
+        for (let i = 0; i < CODE_BODY_LEN * 6; i += 6) {
           let val = 0;
           for (let j = 0; j < 6; j++) {
             const idx = i + j;
@@ -1450,19 +1488,19 @@
           }
           out += B64_CHARS[val];
         }
-        return 'TOE2-' + out;
+        return 'TOE3-' + out;
       }
 
-      // TOE2-コードから117ビット配列へデコード
+      // TOE3-コードから121ビット配列へデコード
       function decodeBits(raw) {
         if (!raw || typeof raw !== 'string') return null;
         const trimmed = raw.trim();
-        if (!trimmed.startsWith('TOE2-')) return null;
+        if (!trimmed.startsWith('TOE3-')) return null;
         const body = trimmed.slice(5);
-        if (body.length !== 20) return null;
+        if (body.length !== CODE_BODY_LEN) return null;
 
         const nextBits = new Array(GRAND_TOTAL).fill(false);
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < CODE_BODY_LEN; i++) {
           const val = B64_CHARS.indexOf(body[i]);
           if (val === -1) return null;
           for (let j = 0; j < 6; j++) {
@@ -1601,7 +1639,6 @@
         const lsCode = readLocalStorage();
         const ckCode = readCookie();
 
-        // まずは同期的に読める localStorage / Cookie を確認
         const syncCode = (lsCode && decodeBits(lsCode)) ? lsCode : ((ckCode && decodeBits(ckCode)) ? ckCode : null);
         if (syncCode) {
           const decoded = decodeBits(syncCode);
@@ -1613,7 +1650,6 @@
           }
         }
 
-        // 非同期で IndexedDB も確認し、他層が空だった場合は復元・同期
         readIndexedDB().then(function (idbCode) {
           if (!idbCode) {
             if (syncCode) writeIndexedDB(syncCode);
@@ -1641,7 +1677,7 @@
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           el.classList.remove('show');
-        }, 1800);
+        }, 1600);
       }
 
       function esc(str) {
@@ -1673,36 +1709,27 @@
         document.getElementById('tabCountSub').textContent = subDone + '/' + SUB_TOTAL;
       }
 
-      function renderBanner(banner) {
-        if (!banner) return '';
-        return (
-          '<div class="checkpoint-banner ' + banner.level + '">' +
-            '<span class="checkpoint-icon">' + banner.icon + '</span>' +
-            '<div>' + esc(banner.text) + '</div>' +
-          '</div>'
-        );
-      }
-
-      function renderNoteHtml(item) {
-        let html = '';
-        if (item.level === 'danger' && item.note) {
-          html += '<div class="note-line note-danger"><span class="tag-pill tag-danger">🔴 時限</span>' + esc(item.note) + '</div>';
-        } else if (item.level === 'warn' && item.note) {
-          html += '<div class="note-line note-warn"><span class="tag-pill tag-warn">⚠️ 注意</span>' + esc(item.note) + '</div>';
+      function renderBadges(item) {
+        let html = '<div class="card-badges">';
+        if (item.timing) {
+          html += '<span class="timing-pill">' + esc(item.timing) + '</span>';
         }
-        if (item.memo) {
-          html += '<div class="note-line note-memo">📝 ' + esc(item.memo) + '</div>';
+        if (item.alert) {
+          html += '<span class="alert-pill ' + item.alert.level + '">' + esc(item.alert.label) + '</span>';
         }
+        html += '</div>';
         return html;
       }
 
       function renderLensTab() {
         const lensDone = countRange(0, LENS_TOTAL);
+        const pct = Math.round((lensDone / LENS_TOTAL) * 100);
         let html = '';
 
-        // イレーヌ報酬進捗チップ
+        // イレーヌ報酬プログレスバー＆チップ
         html += '<div class="reward-strip">';
         html += '<div class="reward-strip-title"><span>🎁 イレーヌ報酬（シャンバール／ティンシア）</span><span>' + lensDone + ' / 60枚</span></div>';
+        html += '<div class="reward-progress-track"><div class="reward-progress-fill" style="width:' + pct + '%"></div></div>';
         html += '<div class="reward-chips">';
         LENS_REWARDS.forEach(function (r) {
           const ok = lensDone >= r.count;
@@ -1730,49 +1757,53 @@
             }
             secDone += itemDone;
             const isComplete = itemDone === item.count;
-            const isMissable = item.level === 'danger' || item.level === 'warn';
+            const isMissable = Boolean(item.alert);
 
             if (activeFilter === 'remaining' && isComplete) return;
             if (activeFilter === 'missable' && !isMissable) return;
             visibleCount++;
 
-            let btns = '';
-            let placesHtml = '';
-            if (Array.isArray(item.places) && item.places.length > 0) {
-              placesHtml = '<div class="lens-places">';
-            }
+            // 右側のチェックボタン群（① ② ③）と下の場所メモ（1対1対応）
+            let btnsHtml = '<div class="lens-check-group">';
+            let placesHtml = '<div class="detail-list">';
+
             for (let i = 0; i < item.count; i++) {
               const bIdx = item.startBit + i;
               const on = bits[bIdx];
-              const label = item.count === 1
-                ? (on ? '✓ 取得済' : '取得')
-                : (on ? '✓ ' + circled[i] : circled[i]);
-              btns +=
-                '<button type="button" class="check-btn' + (on ? ' checked' : '') + '" data-bit="' + bIdx + '" aria-pressed="' + on + '">' +
-                  label +
+              const btnLabel = item.count === 1 ? (on ? '✓' : '①') : (on ? '✓' : circled[i]);
+              btnsHtml +=
+                '<button type="button" class="lens-mini-btn' + (on ? ' checked' : '') + '" data-bit="' + bIdx + '" aria-pressed="' + on + '" aria-label="' + esc(item.name) + ' ' + circled[i] + '">' +
+                  btnLabel +
                 '</button>';
-              if (Array.isArray(item.places) && item.places[i]) {
-                const prefix = item.count === 1 ? '・' : circled[i];
+
+              if (item.places[i]) {
                 placesHtml +=
-                  '<div class="lens-place-row' + (on ? ' done' : '') + '">' +
-                    '<span class="lens-place-num">' + prefix + '</span>' +
-                    '<span class="lens-place-text">' + esc(item.places[i]) + '</span>' +
+                  '<div class="detail-row' + (on ? ' done' : '') + '">' +
+                    '<span class="detail-row-num">' + circled[i] + '</span>' +
+                    '<span class="detail-row-text">' + esc(item.places[i]) + '</span>' +
                   '</div>';
               }
             }
-            if (placesHtml) {
-              placesHtml += '</div>';
+            btnsHtml += '</div>';
+            placesHtml += '</div>';
+
+            let noteHtml = '';
+            if (item.note) {
+              const noteClass = item.alert ? (' ' + item.alert.level) : '';
+              noteHtml = '<div class="detail-note' + noteClass + '">' + esc(item.note) + '</div>';
             }
 
             itemsHtml +=
               '<article class="item-card' + (isComplete ? ' completed' : '') + '">' +
                 '<div class="card-top">' +
-                  '<div class="card-title-wrap"><h3 class="card-title">' + esc(item.name) + '</h3></div>' +
-                  '<span class="card-meta-badge">' + (isComplete ? '✓ 完了' : itemDone + '/' + item.count) + '</span>' +
+                  '<div class="card-title-wrap">' +
+                    '<h3 class="card-title">' + esc(item.name) + '</h3>' +
+                    renderBadges(item) +
+                  '</div>' +
+                  btnsHtml +
                 '</div>' +
                 placesHtml +
-                renderNoteHtml(item) +
-                '<div class="lens-btn-row">' + btns + '</div>' +
+                noteHtml +
               '</article>';
           });
 
@@ -1784,10 +1815,7 @@
                 '<span class="section-title-wrap"><span class="section-chevron">▼</span><span class="section-title">' + esc(sec.title) + '</span></span>' +
                 '<span class="section-count' + (secDone === secTotal ? ' done' : '') + '">' + secDone + '/' + secTotal + '</span>' +
               '</button>' +
-              '<div class="section-list">' +
-                itemsHtml +
-                (activeFilter === 'all' ? renderBanner(sec.afterBanner) : '') +
-              '</div>' +
+              '<div class="section-list">' + itemsHtml + '</div>' +
             '</section>';
         });
 
@@ -1809,14 +1837,15 @@
           sec.items.forEach(function (item) {
             const on = bits[item.bit];
             if (on) secDone++;
-            const isMissable = item.level === 'danger' || item.level === 'warn';
+            const isMissable = Boolean(item.alert);
 
             if (activeFilter === 'remaining' && on) return;
             if (activeFilter === 'missable' && !isMissable) return;
             visibleCount++;
 
             const titleText = type === 'chef' ? item.dish : item.name;
-            const subText = type === 'chef' ? '📍 ' + item.place : '';
+            const placeText = item.place ? '📍 ' + item.place : '';
+            const detailClass = item.alert ? (' ' + item.alert.level) : '';
 
             itemsHtml +=
               '<article class="item-card' + (on ? ' completed' : '') + '">' +
@@ -1826,8 +1855,9 @@
                   '</button>' +
                   '<div class="card-title-wrap">' +
                     '<h3 class="card-title">' + esc(titleText) + '</h3>' +
-                    (subText ? '<div class="card-sub">' + esc(subText) + '</div>' : '') +
-                    renderNoteHtml(item) +
+                    (placeText ? '<div class="card-place-sub">' + esc(placeText) + '</div>' : '') +
+                    renderBadges(item) +
+                    (item.detail ? '<div class="detail-note' + detailClass + '">' + esc(item.detail) + '</div>' : '') +
                   '</div>' +
                 '</div>' +
               '</article>';
@@ -1841,10 +1871,7 @@
                 '<span class="section-title-wrap"><span class="section-chevron">▼</span><span class="section-title">' + esc(sec.title) + '</span></span>' +
                 '<span class="section-count' + (secDone === secTotal ? ' done' : '') + '">' + secDone + '/' + secTotal + '</span>' +
               '</button>' +
-              '<div class="section-list">' +
-                (activeFilter !== 'remaining' ? renderBanner(sec.beforeBanner) : '') +
-                itemsHtml +
-              '</div>' +
+              '<div class="section-list">' + itemsHtml + '</div>' +
             '</section>';
         });
 
@@ -1976,14 +2003,14 @@
       document.getElementById('restoreBtn').addEventListener('click', function () {
         const decoded = decodeBits(importInput.value);
         if (!decoded) {
-          showToast('コード形式が正しくありません（TOE2-＋20文字）');
+          showToast('コード形式が正しくありません（TOE3-＋21文字）');
           return;
         }
         bits = decoded;
         saveAllLayers(false);
         renderAll();
         closeModal();
-        showToast('全117項目のデータを復元しました！');
+        showToast('データを復元しました！');
       });
 
       // 全リセット
