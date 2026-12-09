@@ -816,7 +816,7 @@
         </button>
         <button type="button" class="tab-btn" data-tab="sub" role="tab" aria-selected="false">
           <span class="tab-label">📜 サブ・時限</span>
-          <span id="tabCountSub" class="tab-count">0/34</span>
+          <span id="tabCountSub" class="tab-count">0/42</span>
         </button>
       </nav>
 
@@ -853,7 +853,7 @@
 
       <div class="modal-box">
         <h3 class="modal-box-title">セーブコードから復元</h3>
-        <p class="modal-desc">控えておいた「TOE3-」から始まるコードを貼り付けて復元します。</p>
+        <p class="modal-desc">控えておいた「TOE3-」から始まるコードを貼り付けて復元します（旧21文字・新22文字の両対応）。</p>
         <textarea id="importCode" class="code-textarea" rows="2" placeholder="TOE3-..." autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
         <div class="modal-btn-row">
           <button type="button" id="pasteCodeBtn" class="modal-btn modal-btn-sub">📋 貼り付け</button>
@@ -884,7 +884,8 @@
       'use strict';
 
       /* ======================================================================
-         1. 定数・マスターデータ定義（レンズ60 + シェフ27 + サブ34 = 計121項目）
+         1. 定数・マスターデータ定義（レンズ60 + シェフ27 + サブ42 = 計129項目）
+            ※既存121ビット(0〜120)の並びとキーは完全固定し、後方互換を維持
          ====================================================================== */
       const STORAGE_KEY = 'toe_checklist_v3';
       const COOKIE_KEY = 'toe_checklist_v3';
@@ -901,7 +902,7 @@
         { count: 60, name: '称号レンズハンター' }
       ];
 
-      // タブ1：レンズ（全60枚）
+      // タブ1：レンズ（全60枚・bit 0〜59）
       const LENS_SECTIONS = [
         {
           id: 'lens_s1',
@@ -1323,7 +1324,7 @@
         }
       ];
 
-      // タブ2：ワンダーシェフ（全27種）
+      // タブ2：ワンダーシェフ（全27種・bit 60〜86）
       const CHEF_SECTIONS = [
         {
           id: 'chef_s1',
@@ -1372,75 +1373,84 @@
         }
       ];
 
-      // タブ3：サブイベント・時限要素（全34件）
+      // タブ3：サブイベント・時限要素（全42件・既存34件 bit 87〜120 ＋ 新規8件 bit 121〜128）
+      // ※各アイテムの bit 番号を明示固定し、配列順を変えても保存データがズレないようにする
       const SUB_SECTIONS = [
         {
           id: 'sub_s1',
-          title: 'インフェリア編 前半（ラシュアン〜バロール・風晶霊の空洞）（13件）',
+          title: 'インフェリア編 前半（ラシュアン〜バロール・風晶霊の空洞）（14件）',
           items: [
-            { name: 'コレクター図鑑入手＆武器交換の注意', place: '最果ての村ラシュアン', timing: '初訪問', alert: { level: 'warn', label: '⚠️ 注意' }, detail: '村長の家2Fで「コレクター図鑑」入手。村人の武器交換品は売却・廃棄すると二度と再交換不可。' },
-            { name: 'マニュアルの書入手', place: 'レグルス道場', timing: '初訪問', detail: '右から2番目の部屋でモンクに「マニュアル操作で激しく戦いたい」を選ぶ。' },
-            { name: 'ラシュアン河下り', place: 'ラシュアン河の桟橋', timing: 'ミンツ到着後〜', detail: '桟橋から再挑戦可能。報酬：リッド称号「かじとりめいじん」・アップルグミ。' },
-            { name: 'ピエールとカトリーヌ［前半・開始］', place: '学問の街ミンツ', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '校庭（運動場前）で会話を見て開始。霊峰ファロースクリア前までに各地5箇所でカトリーヌに遭遇する必要あり（完結は終盤後半）。' },
-            { name: 'クレーメルボール', place: '学問の街ミンツ', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '大学付近。報酬：リッド称号「ころがしめいじん」「プロボウラー」、かこもん。霊峰ファロースクリア前までに完了推奨。' },
-            { name: 'テイルズクイズ［前半・初級］', place: 'ミンツ大学3F・4F', timing: '前半', detail: '前半で挑戦できるのは「初級」まで（称号「テイルズせんせい」等）。中級・上級は終盤インフェリア帰還後に解禁。' },
-            { name: 'モンスター図鑑＆カトリーヌ遭遇①', place: '木陰の村モルル', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '奥地クリア後に再度マゼット博士と会話で「モンスター図鑑」入手。食材屋「フィッシュマンズ」でカトリーヌ①（霊峰ファロース前まで）。' },
-            { name: 'ジャングラー5体（図鑑登録）', place: 'いざないの密林', timing: '初訪問', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '宝箱を守る5体のジャングラーはここ限定。図鑑コンプを狙う場合は必ずスペクタクルズ使用。' },
-            { name: 'エタポケ1＆ホテル宿泊［前半］', place: '王都インフェリア', timing: '前半', detail: '城下町でエタポケ1関連（称号「アルベインのけんし」等）。ホテル2F左右の部屋に宿泊イベント（※高額の宿代を見ると世界中の宿代が上がるため注意）。' },
-            { name: '闘技場［前半・受注＆様子見］', place: '王都インフェリア', timing: '前半', detail: '初訪問時は入口前イベント確認のみでOK（本格攻略は中盤〜終盤後半）。※重要：「王国一決定戦」は必ずジイニのレンズ回収後に優勝すること。' },
-            { name: 'カトリーヌ遭遇②＆客室イベント', place: '定期連絡船', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '船内食堂でカトリーヌ②（霊峰ファロース前まで）。行きと帰りで別等級の客室を選ぶと別イベント発生。' },
-            { name: '盗賊少年ベッポ', place: '商業の町バロール', timing: 'レイス加入後〜', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '霊峰ファロースクリアで消滅。報酬：ルーンボトル・ドエニスのポプリ。' },
-            { name: '算術勝負＆カトリーヌ遭遇③', place: '商業の町バロール', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '武器屋隣の商人と石取り勝負（初勝利で称号「さんじゅつせいねん」※霊峰ファロース前まで）。本屋「イササカ」でカトリーヌ③。' }
+            { bit: 87, name: 'コレクター図鑑入手＆武器交換の注意', place: '最果ての村ラシュアン', timing: '初訪問', alert: { level: 'warn', label: '⚠️ 注意' }, detail: '村長の家2Fで「コレクター図鑑」入手。村人の武器交換品は売却・廃棄した状態で元の持ち主に話すと二度と再交換不可。' },
+            { bit: 88, name: 'マニュアルの書入手', place: 'レグルス道場', timing: '初訪問', detail: '右から2番目の部屋でモンクに「マニュアル操作で激しく戦いたい」を選ぶ。' },
+            { bit: 89, name: 'ラシュアン河下り', place: 'ラシュアン河の桟橋', timing: 'ミンツ到着後〜', detail: '桟橋から再挑戦可能。報酬：リッド称号「かじとりめいじん」・アップルグミ。' },
+            { bit: 90, name: 'ピエールとカトリーヌ［前半・開始］', place: '学問の街ミンツ', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '校庭（運動場前）で会話を見て開始。霊峰ファロースクリア前までに各地5箇所でカトリーヌに遭遇する必要あり（完結は終盤後半）。' },
+            { bit: 91, name: 'クレーメルボール［前半・ころがしめいじん］', place: '学問の街ミンツ', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '大学付近。3連勝で限定称号「ころがしめいじん」（霊峰ファロースクリア前限定）。後半の「プロボウラー」「かこもん」は帰還後へ。' },
+            { bit: 92, name: 'テイルズクイズ［前半・初級］', place: 'ミンツ大学3F・4F', timing: '前半', detail: '前半で挑戦できるのは「初級」まで（称号「テイルズせんせい」等）。中級・上級は終盤インフェリア帰還後に解禁。' },
+            { bit: 93, name: 'モンスター図鑑＆カトリーヌ遭遇①', place: '木陰の村モルル', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '奥地クリア後に再度マゼット博士と会話で「モンスター図鑑」入手。食材屋「フィッシュマンズ」でカトリーヌ①（霊峰ファロース前まで）。' },
+            { bit: 94, name: 'ジャングラー5体（図鑑登録＆ドロップ）', place: 'いざないの密林', timing: '初訪問', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '宝箱を守る5体のジャングラーはここ限定（戦闘回数上限5回）。図鑑コンプを狙う場合は必ずスペクタクルズ使用＆ドロップ回収。' },
+            { bit: 95, name: 'エタポケ1＆ホテル宿泊［前半・2F］', place: '王都インフェリア', timing: '前半', detail: '城下町でエタポケ1関連（称号「アルベインのけんし」等）。ホテル2F左右の部屋に宿泊イベント（※高額の宿代を見ると世界中の宿代が上がるため注意）。' },
+            { bit: 125, name: 'グリップソード探し', place: '王都インフェリア', timing: 'じょうせんパス後', alert: { level: 'warn', label: '⚠️ 注意' }, detail: '闘技場前の白髪の老人→防具屋前の黒髪男性→城門の兵士→闘技場受付の兵士→老人へ返却。報酬：装飾品「スマッシュマント」（ファロース前完了推奨）。' },
+            { bit: 96, name: '闘技場［前半・様子見］', place: '王都インフェリア', timing: '前半', detail: '初訪問時は戦力不足のため本格攻略は中盤〜終盤後半へ。※重要：「王国一決定戦」は必ずジイニのレンズ3枚回収後に優勝すること。' },
+            { bit: 97, name: 'カトリーヌ遭遇②＆客室イベント', place: '定期連絡船', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '船内食堂でカトリーヌ②（霊峰ファロース前まで）。行きと帰りで別等級の客室を選ぶと別イベント発生。' },
+            { bit: 98, name: '盗賊少年ベッポ［前半・捕獲］', place: '商業の町バロール', timing: 'レイス加入後〜', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '噴水広場で開始→逃げるベッポを捕まえ、宿屋入口脇で話すと「ルーンボトル」入手。霊峰ファロースクリアで消滅（未完了だと後半のドエニスのポプリも消滅！）。' },
+            { bit: 99, name: '算術勝負［前半・さんじゅつせいねん］＆カトリーヌ③', place: '商業の町バロール', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '武器屋隣の商人と石取り勝負で初勝利すると限定称号「さんじゅつせいねん」（霊峰ファロース前限定）。本屋「イササカ」でカトリーヌ③。後半報酬は帰還後へ。' }
           ]
         },
         {
           id: 'sub_s2',
           title: 'インフェリア編 後半（エアリアルボード後〜霊峰ファロース前）（4件）',
           items: [
-            { name: '料理対決［前半・1〜2回戦］', place: '熱砂の町シャンバール', timing: '前半', detail: 'ビストロシャンバール。第1戦オムライス（たまねぎ→ライス→レモン→たまご）／第2戦グラタン（キルマフルーツ→パスタ→たまご→チーズ）。要：ファラ熟練度★5。第3戦は終盤後半へ。' },
-            { name: 'シャンバルーン＆カトリーヌ遭遇④', place: '熱砂の町シャンバール', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: 'ミニゲーム「シャンバルーン」（称号「キングあんどバルーン」等）。防具屋「シースルー」でカトリーヌ④（霊峰ファロース前まで）。' },
-            { name: 'カトリーヌ遭遇⑤［前半完］', place: 'レグルス道場', timing: '火晶霊の谷進入後〜', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '火晶霊の谷へ一度入った後、エアリアルボードでレグルス道場へ戻ると発生（モンク戦は勝敗不問）。5回すべてを霊峰ファロースクリア前に完了！' },
-            { name: 'クレーメルチェック＆渡航前最終確認', place: 'ファロース教会', timing: '霊峰ファロース前', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '霊峰ファロースを越えると終盤までインフェリアに戻れない。ベッポ・カトリーヌ5回・算術勝負・クレーメルボールの最終確認を！' }
+            { bit: 100, name: '料理対決［前半・1〜2回戦］', place: '熱砂の町シャンバール', timing: '前半', detail: 'ビストロシャンバール。第1戦オムライス（たまねぎ→ライス→レモン→たまご）／第2戦グラタン（キルマフルーツ→パスタ→たまご→チーズ）。要：ファラ熟練度★5。第3戦は終盤後半へ。' },
+            { bit: 101, name: 'シャンバルーン［前半］＆カトリーヌ遭遇④', place: '熱砂の町シャンバール', timing: '前半', alert: { level: 'danger', label: '⚠️ 時限' }, detail: 'ミニゲーム「シャンバルーン」（称号「キングあんどバルーン」等／後半のステップリング＆うちわは帰還後へ）。防具屋「シースルー」でカトリーヌ④（霊峰ファロース前まで）。' },
+            { bit: 102, name: 'カトリーヌ遭遇⑤［前半完］', place: 'レグルス道場', timing: '火晶霊の谷進入後〜', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '火晶霊の谷へ一度入った後、エアリアルボードでレグルス道場へ戻ると発生（モンク戦は勝敗不問）。5回すべてを霊峰ファロースクリア前に完了！' },
+            { bit: 103, name: 'クレーメルチェック＆渡航前最終確認', place: 'ファロース教会', timing: '霊峰ファロース前', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '霊峰ファロースを越えると終盤まで戻れない。ベッポ前半・カトリーヌ5回・クレーメルボール前半・算術勝負前半・グリップソード探しの最終確認を！' }
           ]
         },
         {
           id: 'sub_s3',
           title: 'セレスティア編 前半（岬の砦〜氷晶霊の山クリア前）（3件）',
           items: [
-            { name: 'ボンズとキールの会話＆エタポケ2', place: '晶霊の棲む町アイメン', timing: '崩壊前', alert: { level: 'danger', label: '⚠️ 時限' }, detail: '「ボンズとキールの会話」はアイメンを出るまで限定。ショップ品購入・エタポケ2関連（称号「フライングダンサー」等）も氷晶霊の山クリア前に確認。' },
-            { name: '晶霊鉄道その1・その2', place: 'アイメン駅・ルイシカ駅', timing: '進行時〜', detail: 'アイメン駅で手紙配達（メルディ称号「ぽっぽや」）、ルイシカ駅でトロッコ（リッド称号「トロッコボンバー」）。' },
-            { name: 'ウィス入手', place: '地晶霊の廃坑', timing: '初訪問〜', detail: 'カードゲーム「ウィス」の入手。' }
+            { bit: 104, name: 'ボンズとキールの会話＆エタポケ2', place: '晶霊の棲む町アイメン', timing: '崩壊前', alert: { level: 'danger', label: '⚠️ 時限' }, detail: 'キールを先頭にしてアイメンを出る前にボンズと会話で称号「ボサボサあたま」。ショップ品購入・エタポケ2関連も氷晶霊の山クリア前（崩壊前）に確認。' },
+            { bit: 105, name: '晶霊鉄道その1・その2', place: 'アイメン駅・ルイシカ駅', timing: '進行時〜', detail: 'アイメン駅で手紙配達（メルディ称号「ぽっぽや」）、ルイシカ駅でトロッコ（リッド称号「トロッコボンバー」）。' },
+            { bit: 106, name: 'ウィス入手', place: '地晶霊の廃坑', timing: '初訪問〜', detail: 'カードゲーム「ウィス」の入手。' }
           ]
         },
         {
           id: 'sub_s4',
-          title: 'セレスティア編 後半（氷解後〜潜水艇化・闇の洞窟）（5件）',
+          title: 'セレスティア編 後半（氷解後〜潜水艇化・闇の洞窟）（6件）',
           items: [
-            { name: '放浪の画家リシテア＆アラウンド・ザ・セレスティア', place: '港町ペイルティ', timing: '雪解け後〜', detail: 'ペイルティ港ほかでリシテア（報酬：キャンセラー）。アイメン崩壊後は船レース「アラウンド・ザ・セレスティア」（チャット称号「いっとうこうかいし」）。' },
-            { name: '早食い勝負・ホテル宿泊・エタポケ3', place: '職人の町ティンシア', timing: '初訪問〜', detail: '早食い勝負（称号「はやぐいおう」）、ホテルティンシア宿泊イベント、ルイシカ駅等からエタポケ3（キール称号「ドクターミンツ」）。' },
-            { name: 'フォッグの武器開発', place: '職人の町ティンシア', timing: '中盤再訪〜', detail: '開発資金を援助してフォッグの武器（プラズマカノン〜メガグランチャー）を段階的に開発。' },
-            { name: 'セレシーマップ＆ジイニ各種遊び', place: '歓喜の町ジイニ', timing: '潜水艇化後〜', alert: { level: 'warn', label: '⚠️ 順序注意' }, detail: '本屋で「セレシーマップ」購入。ダンスオーディション、ウィス、オークション各種。※ジイニのレンズ3枚回収後に闘技場「王国一決定戦」へ！' },
-            { name: '隠し大晶霊「シャドウ」契約', place: '闇の洞窟', timing: '潜水艇化後〜', detail: '最奥でシャドウと契約可能。' }
+            { bit: 107, name: '放浪の画家リシテア［前半］＆アラウンド・ザ・セレスティア', place: 'ペイルティ・ティンシア・岬の砦・ルイシカ', timing: '雪解け後〜バリル城後', detail: 'フォッグを外してリシテアと会話（ペイルティ港→崩壊後ティンシア→バリル城後：岬の砦＆ルイシカ／完結は後半ジイニへ）。並行してフォッグ編成でミアキス技3種習得。アイメン崩壊後は船レース（称号「いっとうこうかいし」）。' },
+            { bit: 108, name: '早食い勝負・ホテル宿泊・エタポケ3', place: '職人の町ティンシア', timing: '初訪問〜', detail: '早食い勝負（称号「はやぐいおう」）、ホテルティンシア宿泊イベント、ルイシカ駅等からエタポケ3（キール称号「ドクターミンツ」）。' },
+            { bit: 109, name: 'フォッグの武器開発', place: '職人の町ティンシア', timing: '中盤再訪〜', detail: '開発資金を援助してフォッグの武器（プラズマカノン〜メガグランチャー全5種）を段階的に開発。' },
+            { bit: 126, name: 'きっぷきりばさみ', place: 'ルイシカ駅→アイメン駅・図書館', timing: 'バリル城クリア後', detail: 'ルイシカ駅の駅員→アイメン駅の駅員→アイメン図書館で古語を調べ、倒れた木から「きっぷきりばさみ」を入手して届けると装飾品「セフィラ」獲得。' },
+            { bit: 110, name: 'セレシーマップ＆ジイニ各種遊び', place: '歓喜の町ジイニ', timing: '潜水艇化後〜', alert: { level: 'warn', label: '⚠️ 順序注意' }, detail: '本屋で「セレシーマップ」購入。ダンスオーディション、ウィス、オークション各種。※ジイニのレンズ3枚回収後に闘技場「王国一決定戦」へ！' },
+            { bit: 111, name: '隠し大晶霊「シャドウ」契約', place: '闇の洞窟', timing: '潜水艇化後〜', detail: '最奥でシャドウと契約可能（侵入後、ティンシアのノーム像前でフォッグの技「アクアスパイラル」も習得可）。' }
           ]
         },
         {
           id: 'sub_s5',
-          title: '終盤（遠征の橋でインフェリア帰還後〜飛行艇・クリア前）（9件）',
+          title: '終盤（遠征の橋でインフェリア帰還後〜飛行艇・クリア前）（15件）',
           items: [
-            { name: 'オプション船室＆海戦＆ピコハンリベンジ', place: 'バンエルティア号等', timing: '後半・帰還後', detail: 'インフェリア港・ティンシアで船室改造（遊戯室で海戦シミュレーション：称号「カイザー」）。チャットの小屋等でピコハンリベンジ習得。' },
-            { name: '沈没船（インシーマップ）＆隠し大晶霊マクスウェル', place: 'インフェリア海底・ファロース教会地下', timing: '後半・帰還後', detail: 'バロール北西海底（GPS 34, 4）の沈没船で「インシーマップ」（ボス戦はチャットで盗み推奨）。ファロース教会地下でマクスウェル契約。' },
-            { name: 'ピエールとカトリーヌ［後半・完結］＆ホテル宿泊［後半］', place: '王都インフェリア', timing: '後半・帰還後', detail: '前半で5回遭遇していれば王立天文台でグッドエンド（ファラ称号「あいのネゴシエイター」）。ホテル3F・4Fの追加宿泊イベントも解禁。' },
-            { name: 'テイルズクイズ［後半・中級＆上級］', place: 'ミンツ大学3F・4F', timing: '後半・帰還後', detail: '帰還後に中級・上級が解禁（称号「テイルズはかせ」「テイルズおたく」、コンボコマンド等）。' },
-            { name: '料理対決［後半・第3戦決勝］', place: '熱砂の町シャンバール', timing: '後半・帰還後', detail: '1Fで第3戦エントリー後、セレスティア「氷晶霊の山」頂上で「ふゆトマト」を拾って挑戦。ペスカトーレ（えび→ふゆトマト→パスタ→いか／要：ファラ★5／称号「あじむしゃ」）。' },
-            { name: '漆黒の翼＆王立劇場「ウルタス・ブイ」', place: 'ジイニ→インフェリア3箇所→王立劇場', timing: '後半・帰還後', detail: 'ジイニ宿屋から始まる漆黒の翼を完了し、王立劇場全8幕（累計626,260ガルド）を観劇後に舞台上を調べると「ウルタスだいほん」入手。' },
-            { name: '闘技場［後半・王国一〜歴代一制覇］', place: '王都インフェリア闘技場', timing: '後半・帰還後', alert: { level: 'danger', label: '⚠️ 超重要順序' }, detail: '必ずジイニのレンズ3枚回収後に「王国一決定戦」へ優勝すること！完全制覇で「エターナルソード」＆称号「しんのしゅやく」。' },
-            { name: '飛行艇入手・きらめきの塔・ラストフェンサー', place: 'アイフリードの墓・シゼル城・バリル城等', timing: '後半・終盤', detail: 'ひかりのたま＆やみのたまで飛行艇化。きらめきの塔でワルキューレ戦。レグルスの丘クリア後にバリル城〜アイメンで「ラストフェンサー」生成。' },
-            { name: 'セレスティア7大秘宝・ゼクンドゥス・号令全6種', place: '世界各地・シゼル城', timing: '後半・終盤', detail: '7大秘宝コンプ（称号「エクスプローラー」）、フィールドの号令全6種回収、シゼル城で隠し大晶霊「ゼクンドゥス」契約。クリア後は「ネレイドの迷宮」。' }
+            { bit: 121, name: '盗賊少年ベッポ［後半・ドエニスのポプリ］', place: '商業の町バロール', timing: '後半・帰還後', alert: { level: 'warn', label: '⚠️ 図鑑必須' }, detail: '前半でルーンボトルを受け取っていれば、道具屋「ヨシンバ」で働くベッポに2回話しかけると一品物「ドエニスのポプリ」入手（コレクター図鑑必須）。' },
+            { bit: 122, name: 'クレーメルボール［後半・プロボウラー＆かこもん］', place: '学問の街ミンツ', timing: '後半・帰還後', detail: '帰還後に後半ルール（30秒経過でボール増加）へ強化。3連勝でリッド称号「プロボウラー」＆貴重品「かこもん」獲得。' },
+            { bit: 123, name: '算術勝負［後半・ミラクルチャーム］', place: '商業の町バロール', timing: '後半・帰還後', detail: '帰還後に勝利報酬が強化。武器屋隣の商人に初回勝利すると装飾品「ミラクルチャーム」獲得。' },
+            { bit: 124, name: 'シャンバルーン［後半・ステップリング＆うちわ］', place: '熱砂の町シャンバール', timing: '後半・帰還後', alert: { level: 'warn', label: '⚠️ 取り逃し注意' }, detail: 'セイファート庭園／帰還後に後半Exステージ5まで解禁。2周クリアで「ステップリング」、クリア直後に浜辺のアイに話しかけると一品物「うちわ」入手（※移動すると貰えない）。' },
+            { bit: 112, name: 'オプション船室＆海戦＆ピコハンリベンジ', place: 'バンエルティア号等', timing: '後半・帰還後', detail: 'インフェリア港・ティンシアで船室改造（遊戯室で海戦シミュレーション：称号「カイザー」）。チャットの小屋等でピコハンリベンジ習得。' },
+            { bit: 113, name: '沈没船（インシーマップ）＆隠し大晶霊マクスウェル', place: 'インフェリア海底・ファロース教会地下', timing: '後半・帰還後', detail: 'バロール北西海底（GPS 34, 4）の沈没船で「インシーマップ」（ボス戦はチャットで盗み推奨）。ファロース教会地下でマクスウェル契約。' },
+            { bit: 114, name: 'ピエールとカトリーヌ［後半・完結］＆ホテル宿泊［後半］', place: '王都インフェリア', timing: '後半・帰還後', detail: '前半で5回遭遇していれば王立天文台でグッドエンド（ファラ称号「あいのネゴシエイター」）。ホテル3F（帰還後）・4F（フリンジ砲完成後・観測所到達後）の宿泊イベントも解禁。' },
+            { bit: 115, name: 'テイルズクイズ［後半・中級＆上級］', place: 'ミンツ大学3F・4F', timing: '後半・帰還後', detail: '帰還後に中級・上級が解禁（称号「テイルズはかせ」「テイルズおたく」、コンボコマンド等）。' },
+            { bit: 116, name: '料理対決［後半・第3戦決勝］', place: '熱砂の町シャンバール', timing: '後半・帰還後', detail: '1Fで第3戦エントリー後、セレスティア「氷晶霊の山」頂上で「ふゆトマト」を拾って挑戦。ペスカトーレ（えび→ふゆトマト→パスタ→いか／要：ファラ★5／称号「あじむしゃ」）。' },
+            { bit: 117, name: '漆黒の翼＆王立劇場「ウルタス・ブイ」', place: 'ジイニ→インフェリア3箇所→王立劇場', timing: '後半・帰還後', detail: 'ジイニ宿屋から始まる漆黒の翼を完了し、王立劇場全8幕（累計626,260ガルド）を観劇後に舞台上を調べると一品物「ウルタスだいほん」入手。' },
+            { bit: 118, name: '闘技場［後半・王国一〜歴代一制覇］', place: '王都インフェリア闘技場', timing: '後半・帰還後', alert: { level: 'danger', label: '⚠️ 超重要順序' }, detail: '必ずジイニのレンズ3枚回収後に「王国一決定戦」へ優勝すること！完全制覇で「エターナルソード」＆称号「しんのしゅやく」（※アーチェのリボンは難易度ハード以上で撃破必須）。' },
+            { bit: 127, name: '放浪の画家リシテア［後半・完結］＆ミアキス', place: 'ルイシカ・ジイニ本屋前（夜）', timing: 'レグルスの丘後', detail: 'レグルスの丘クリア後、フォッグを外してジイニ本屋前（夜）でリシテア完結→「キャンセラー」入手。フォッグ編成でルイシカ（ダークイレイザー）＆ジイニ夜（エレメンタルマスター）習得。' },
+            { bit: 119, name: '飛行艇入手・きらめきの塔・ラストフェンサー', place: 'アイフリードの墓・シゼル城・バリル城等', timing: '後半・終盤', detail: 'ひかりのたま＆やみのたまで飛行艇化。きらめきの塔でワルキューレ戦。レグルスの丘クリア後にバリル城〜アイメンで「ラストフェンサー」生成。' },
+            { bit: 128, name: 'ラシュアン村長の腰痛「ホウテイバンリ」', place: '最果ての村ラシュアン', timing: '要飛行艇・温泉', detail: '村長から依頼→望郷の洞窟キャンプで「たきぎむし」、晶霊温泉（キルマフルーツ15個所持）で「ほしかわ」、霊峰ファロースのドロップで「やまつの」を集め牛舎前の老人に調合→村長へ渡すと「ウィンドベル」入手。' },
+            { bit: 120, name: 'セレスティア7大秘宝・ゼクンドゥス・号令全6種', place: '世界各地・シゼル城', timing: '後半・終盤', detail: '7大秘宝コンプ（称号「エクスプローラー」）、フィールドの号令全6種回収、シゼル城で隠し大晶霊「ゼクンドゥス」契約。クリア後は「ネレイドの迷宮」。' }
           ]
         }
       ];
 
-      // 全121ビットのインデックス割り当て（0〜59:レンズ, 60〜86:シェフ, 87〜120:サブ）
+      // レンズ（0〜59）とシェフ（60〜86）のビット割り当て（既存と完全一致）
       let cursor = 0;
       LENS_SECTIONS.forEach(function (sec) {
         sec.items.forEach(function (item) {
@@ -1457,14 +1467,16 @@
       });
       const CHEF_TOTAL = cursor - LENS_TOTAL; // 27
 
+      // サブイベントは固定 bit（87〜128）をそのまま使用し、件数のみ集計
+      let subCountTotal = 0;
       SUB_SECTIONS.forEach(function (sec) {
-        sec.items.forEach(function (item) {
-          item.bit = cursor++;
-        });
+        subCountTotal += sec.items.length;
       });
-      const SUB_TOTAL = cursor - LENS_TOTAL - CHEF_TOTAL; // 34
-      const GRAND_TOTAL = cursor; // 121
-      const CODE_BODY_LEN = Math.ceil(GRAND_TOTAL / 6); // 21文字
+      const SUB_TOTAL = subCountTotal; // 42
+      const GRAND_TOTAL = 129; // 60 + 27 + 42
+      const LEGACY_GRAND_TOTAL = 121;
+      const CODE_BODY_LEN = Math.ceil(GRAND_TOTAL / 6); // 22文字
+      const LEGACY_CODE_BODY_LEN = Math.ceil(LEGACY_GRAND_TOTAL / 6); // 21文字（旧データ後方互換用）
 
       /* ======================================================================
          2. 状態管理 & 三重自動保存（localStorage + IndexedDB + Cookie）
@@ -1475,7 +1487,7 @@
       let collapsed = {};
       let toastTimer = null;
 
-      // 121ビットを21文字のBase64URL風文字列（TOE3-XXXXXXXXXXXXXXXXXXXXX）へエンコード
+      // 129ビットを22文字のBase64URL風文字列（TOE3-XXXXXXXXXXXXXXXXXXXXXX）へエンコード
       function encodeBits(bitArr) {
         let out = '';
         for (let i = 0; i < CODE_BODY_LEN * 6; i += 6) {
@@ -1491,21 +1503,22 @@
         return 'TOE3-' + out;
       }
 
-      // TOE3-コードから121ビット配列へデコード
+      // TOE3-コードから129ビット配列へデコード（旧21文字・新22文字の両対応）
       function decodeBits(raw) {
         if (!raw || typeof raw !== 'string') return null;
         const trimmed = raw.trim();
         if (!trimmed.startsWith('TOE3-')) return null;
         const body = trimmed.slice(5);
-        if (body.length !== CODE_BODY_LEN) return null;
+        if (body.length !== CODE_BODY_LEN && body.length !== LEGACY_CODE_BODY_LEN) return null;
 
+        const maxBits = (body.length === LEGACY_CODE_BODY_LEN) ? LEGACY_GRAND_TOTAL : GRAND_TOTAL;
         const nextBits = new Array(GRAND_TOTAL).fill(false);
-        for (let i = 0; i < CODE_BODY_LEN; i++) {
+        for (let i = 0; i < body.length; i++) {
           const val = B64_CHARS.indexOf(body[i]);
           if (val === -1) return null;
           for (let j = 0; j < 6; j++) {
             const idx = i * 6 + j;
-            if (idx < GRAND_TOTAL) {
+            if (idx < maxBits) {
               nextBits[idx] = Boolean(val & (1 << (5 - j)));
             }
           }
@@ -1622,7 +1635,7 @@
         });
       }
 
-      // 3層すべてへ同時保存
+      // 3層すべてへ同時保存（常に最新の22文字形式で保存）
       function saveAllLayers(showSavedToast) {
         const code = encodeBits(bits);
         writeLocalStorage(code);
@@ -1634,7 +1647,7 @@
         }
       }
 
-      // 3層から有効なデータを読み込み、全層へ同期
+      // 3層から有効なデータを読み込み、全層へ同期（旧21文字データも自動引き継ぎ）
       function loadFromAllLayers() {
         const lsCode = readLocalStorage();
         const ckCode = readCookie();
@@ -1644,27 +1657,17 @@
           const decoded = decodeBits(syncCode);
           if (decoded) {
             bits = decoded;
-            writeLocalStorage(syncCode);
-            writeCookie(syncCode);
-            writeIndexedDB(syncCode);
           }
         }
 
         readIndexedDB().then(function (idbCode) {
-          if (!idbCode) {
-            if (syncCode) writeIndexedDB(syncCode);
-            return;
-          }
+          if (!idbCode) return;
           const decodedIdb = decodeBits(idbCode);
           if (!decodedIdb) return;
 
           if (!syncCode) {
             bits = decodedIdb;
-            writeLocalStorage(idbCode);
-            writeCookie(idbCode);
             renderAll();
-          } else if (idbCode !== syncCode) {
-            writeIndexedDB(syncCode);
           }
         });
       }
@@ -1699,10 +1702,20 @@
         return c;
       }
 
+      function countSubDone() {
+        let c = 0;
+        SUB_SECTIONS.forEach(function (sec) {
+          sec.items.forEach(function (item) {
+            if (bits[item.bit]) c++;
+          });
+        });
+        return c;
+      }
+
       function renderHeaderCounts() {
         const lensDone = countRange(0, LENS_TOTAL);
         const chefDone = countRange(LENS_TOTAL, CHEF_TOTAL);
-        const subDone = countRange(LENS_TOTAL + CHEF_TOTAL, SUB_TOTAL);
+        const subDone = countSubDone();
 
         document.getElementById('tabCountLens').textContent = lensDone + '/' + LENS_TOTAL;
         document.getElementById('tabCountChef').textContent = chefDone + '/' + CHEF_TOTAL;
@@ -1999,11 +2012,11 @@
         }
       });
 
-      // セーブコード復元
+      // セーブコード復元（旧21文字・新22文字両対応）
       document.getElementById('restoreBtn').addEventListener('click', function () {
         const decoded = decodeBits(importInput.value);
         if (!decoded) {
-          showToast('コード形式が正しくありません（TOE3-＋21文字）');
+          showToast('コード形式が正しくありません（TOE3-＋21〜22文字）');
           return;
         }
         bits = decoded;
